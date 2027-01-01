@@ -178,7 +178,7 @@ def test_splice_guardrail_warns_for_unrouted_interface():
     """非路由接口 ≥200 票拼接触发 EC 放大提示（不阻断）。"""
     c = make_client()
     codes = [f"{i:06d}" for i in range(200)]
-    with pytest.warns(UserWarning, match="逐票拼接"):
+    with pytest.warns(UserWarning, match="splicing 200 symbols"):
         c.call_batch("kline.query_bars", codes)
     assert c.session.eval_calls == 1
 

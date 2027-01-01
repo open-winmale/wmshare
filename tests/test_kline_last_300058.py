@@ -76,7 +76,7 @@ def last_xs(c):
 
 def test_bare_client_raises_auth_error():
     """__init__ 不读环境变量 / 凭证文件，零参构造必然缺凭证。"""
-    with pytest.raises(AuthError, match="缺少凭证"):
+    with pytest.raises(AuthError, match="Missing credentials"):
         wmshare.Client()
     # 正确姿势：wmshare.Client.from_env()，或显式 client_id/client_secret
 

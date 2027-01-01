@@ -147,7 +147,7 @@ def test_network_error_retried_then_succeeds():
 def test_network_error_exhausted_becomes_wmshare_error():
     c, s, sleeps = make([("exc", requests.Timeout("t")), ("exc", requests.Timeout("t")),
                          ("exc", requests.Timeout("t"))])
-    with pytest.raises(WmshareError, match="网络请求失败（已重试 2 次）"):
+    with pytest.raises(WmshareError, match="Network request failed after 2 retries"):
         c.call("kline.query_last", sym="600519")
 
 
@@ -324,7 +324,7 @@ def test_quota_429_is_not_retried_and_raises_quota_error():
     assert ei.value.status == 429
     assert len(eval_calls(s)) == 1                  # 不重试
     assert sleeps == []                             # 不退避
-    assert "默认应用" in str(ei.value)               # 指引换默认应用/周补/充值
+    assert "default app" in str(ei.value)               # 指引换默认应用/周补/充值
 
 
 def test_rate_limited_429_with_body_still_retried():
@@ -353,4 +353,4 @@ def test_eval_200_quota_envelope_raises_quota_error():
     with pytest.raises(QuotaError) as ei:
         c.call("kline.query_last", sym="600519")
     assert ei.value.code == "EC_BALANCE_EXHAUSTED"
-    assert "默认应用" in str(ei.value)
+    assert "default app" in str(ei.value)

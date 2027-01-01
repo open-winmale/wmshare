@@ -7,7 +7,7 @@ wmshare 的文档按「教程 / 怎么做 / 参考 / 解释」四层组织
 | 我想… | 去哪 | 说明 |
 |---|---|---|
 | 5 分钟装好并跑通第一行 | [README](../README.md) | 店面：数据资产标语、三层入口、12 章数据表（深链到开放平台接口页）、示例与截图、上手教程 |
-| English quick start | [QUICKSTART_EN.md](QUICKSTART_EN.md) | Why it exists / sign-up-free first call / standing quota / batching & unit contract |
+| English docs | [README.en.md](../README.en.md) · [QUICKSTART_EN.md](QUICKSTART_EN.md) · [MCP_EN.md](MCP_EN.md) · [ERRORS_EN.md](ERRORS_EN.md) | English overview / quickstart with single API key & MCP setup / MCP stdio + hosted endpoint + env vars / error codes, quota and auth handling |
 | **做一个完整的分析（财报/转债/股息）** | [SOLUTIONS.md](SOLUTIONS.md) | 三大方案：数据面 → 分步流程 → 产出物 → EC → 口径坑位 → 可运行示例 |
 | 看成品长什么样 | [samples/](samples/README.md) | 真实报告样例（含数据截止日与一键复现命令） |
 | 系统学一遍（可运行课程） | [examples/](../examples/README.md) | 65 个编号示例：离线优先、CI 全覆盖、输出带单位注释 |

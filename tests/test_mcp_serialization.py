@@ -84,7 +84,7 @@ def test_time_series_truncation_keeps_latest_rows() -> None:
     assert env["meta"]["rows_total"] == 250
     assert env["meta"]["row_count"] == 3
     assert env["meta"]["truncated"] is True
-    assert "最近 3 行" in env["meta"]["next_action"]
+    assert "latest 3 rows" in env["meta"]["next_action"]
 
 
 def test_plain_list_truncation_stays_head() -> None:
@@ -95,7 +95,7 @@ def test_plain_list_truncation_stays_head() -> None:
         "2026-11-01", "2026-11-02", "2026-11-03"]
     assert env["meta"]["rows_total"] == 10
     assert env["meta"]["truncated"] is True
-    assert "最近" not in env["meta"]["next_action"]
+    assert "latest" not in env["meta"]["next_action"]
 
 
 def test_nested_dataframe_in_dict_and_blocks() -> None:
@@ -202,9 +202,9 @@ def test_min_bars_dict_list_keeps_latest_buckets() -> None:
     # 且默认已在 MAX_ROWS=200，此时再劝「提高 max_rows」是无解建议（241 > 200
     # 硬上限）——必须改指全量的真正出口（SDK 门面）。
     action = env["meta"]["next_action"]
-    assert "缩小 include" not in action
-    assert "提高 max_rows" not in action
-    assert f"硬上限 {MAX_ROWS}" in action
+    assert "narrow include" not in action
+    assert "increase max_rows" not in action
+    assert f"hard per-call cap {MAX_ROWS}" in action
     assert "cli.kline.min_bars" in action
 
 
@@ -214,9 +214,9 @@ def test_min_bars_next_action_asks_for_more_rows_below_cap() -> None:
     pkg = {"trading_day": "2026-11-30", "bar_n": len(bars), "bars": bars}
     env = success(MCPRuntime(), pkg, max_rows=50)
     action = env["meta"]["next_action"]
-    assert "提高 max_rows" in action
-    assert f"上限 {MAX_ROWS}" in action
-    assert "缩小 include" not in action
+    assert "increase max_rows" in action
+    assert f"cap {MAX_ROWS}" in action
+    assert "narrow include" not in action
 
 
 def test_dict_rows_list_still_head_truncated() -> None:
@@ -231,7 +231,7 @@ def test_dict_rows_list_still_head_truncated() -> None:
     assert shown[0]["stock_code"] == "000000"
     assert shown[-1]["stock_code"] == "000199"
     assert env["meta"]["truncated"] is True
-    assert "缩小 include" in env["meta"]["next_action"]
+    assert "narrow include" in env["meta"]["next_action"]
 
 
 def test_bars_key_under_200_not_truncated() -> None:

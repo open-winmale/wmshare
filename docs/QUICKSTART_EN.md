@@ -62,11 +62,23 @@ Recommended (single API Key v2 — create one under "My Applications → API Key
 export WMSHARE_API_KEY=<API Key>
 ```
 
+Or save it (mode 0600, not echoed) to the shared credentials file:
+
+```bash
+wmshare-mcp setup --api-key-stdin --market cn   # paste the API Key on stdin
+wmshare-mcp doctor
+```
+
 Or the legacy pair (still fully supported; `WMSHARE_API_KEY` takes precedence when both are set):
 
 ```bash
 export WMSHARE_CLIENT_ID=<AppId> WMSHARE_CLIENT_SECRET=<API Key>
+# legacy setup equivalent: wmshare-mcp setup --client-id <AppId> --client-secret-stdin --market cn
 ```
+
+Never pass both `api_key` and `client_id`/`client_secret`: single-key and legacy-pair
+credentials are mutually exclusive. Credentials are written only to
+`~/.wmshare/credentials.env` (override with `WMSHARE_CREDENTIALS`).
 
 ```python
 import wmshare
@@ -113,18 +125,25 @@ by default (`Client(max_limit=...)` to adjust).
 
 ## Use it from AI agents
 
-- MCP server: `pip install wmshare` provides the `wmshare-mcp` command
-  (stdio transport; published on the official MCP registry). Hosted Streamable
-  HTTP endpoint: `https://api.winmale.com/v1/mcp`; works anonymously through
-  the shared public pool (same rules as anonymous SDK/SkillHub: shared quota,
-  per-visitor-IP limits, heavy calls may be rejected), or add
-  `Authorization: Bearer <MCP Token>` for your own app quota (generate in the
-  console MCP page; 90-day default TTL, revoked by rotating the API Key or
-  deleting the app).
+- Local MCP server (stdio): `pip install "wmshare[mcp]"` provides the
+  `wmshare-mcp` command (published on the official MCP registry). Set up and
+  verify with `wmshare-mcp setup --api-key-stdin --market cn` and
+  `wmshare-mcp doctor`; `wmshare-mcp --check` verifies the 29-tool registry.
+  See [MCP_EN.md](MCP_EN.md) for client configuration and troubleshooting.
+- Hosted Streamable HTTP endpoint: `https://api.winmale.com/v1/mcp`; works
+  anonymously through the shared public pool (same rules as anonymous
+  SDK/SkillHub: shared quota, per-visitor-IP limits, heavy calls may be
+  rejected), or add `Authorization: Bearer <MCP Token>` for your own app quota
+  (generate in the console MCP page; 90-day default TTL, revoked by rotating
+  the API Key or deleting the app).
 - Skill + `llms.txt` / `llms-full.txt` are generated from the docs for
   LLM-friendly context. See [docs/AI.md](AI.md).
 
 ## Where to go next
+
+English guides: [README.en.md](../README.en.md) ·
+[MCP_EN.md](MCP_EN.md) (MCP setup, hosted endpoint, env vars, troubleshooting) ·
+[ERRORS_EN.md](ERRORS_EN.md) (error codes, quota/rate-limit handling, single-key auth).
 
 The in-depth documentation is in Chinese:
 [GUIDE.md](GUIDE.md) (task recipes, batching, troubleshooting) ·

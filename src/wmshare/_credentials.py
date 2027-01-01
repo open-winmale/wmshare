@@ -47,8 +47,8 @@ def read_credentials_file(
         return {}
     if mode & 0o077:
         message = (
-            f"凭证文件 {p} 权限为 {oct(mode)}，group/other 可读；建议 chmod 600。"
-            f"设置 {STRICT_CRED_MODE_ENV}=1 可让 SDK 直接拒绝读取。"
+            f"Credentials file {p} has mode {oct(mode)} and is readable by group/other; run chmod 600. "
+            f"Set {STRICT_CRED_MODE_ENV}=1 to make the SDK reject reading it."
         )
         if e.get(STRICT_CRED_MODE_ENV, "").strip().lower() in _TRUTHY:
             from wmshare.errors import UsageError

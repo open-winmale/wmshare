@@ -281,8 +281,8 @@ def _adapt_snapshot_batch(rows: Any, syms: list[str], name: str,
     missing = [s for s in syms if s not in out]
     if missing and not allow_missing:
         raise ApiError(
-            f"{name}: 批量返回缺少 {len(missing)} 个标的：{missing[:10]}"
-            + (f" 等 {len(missing)} 个" if len(missing) > 10 else ""),
+            f"{name}: batch response is missing {len(missing)} symbols: {missing[:10]}"
+            + (f" and {len(missing)} total" if len(missing) > 10 else ""),
             code="batch_missing",
         )
     return out
@@ -375,9 +375,9 @@ def _normalize_field_list(fields: Any) -> list[str] | None:
         parts = [str(s).strip() for s in fields if str(s).strip()]
     else:
         raise UsageError(
-            '_fields 只接受 list[str] 或逗号字符串（如 "date,close"）', code="params")
+            '_fields accepts only list[str] or a comma-separated string (e.g. "date,close")', code="params")
     if not parts:
-        raise UsageError("_fields 不能为空", code="params")
+        raise UsageError("_fields cannot be empty", code="params")
     return list(dict.fromkeys(parts))
 
 
@@ -401,7 +401,7 @@ def project_fields(value: Any, fields: Any, *, fname: str = "") -> Any:
         missing = [f for f in req if f not in value]
         if missing:
             raise UsageError(
-                f"{label}_fields 含未知字段 {missing}；可用字段：{sorted(value)}",
+                f"{label}_fields contains unknown fields {missing}; available fields: {sorted(value)}",
                 code="params")
         return {f: value[f] for f in req}
     if isinstance(value, list):
@@ -409,18 +409,18 @@ def project_fields(value: Any, fields: Any, *, fname: str = "") -> Any:
             return value
         if any(not isinstance(r, dict) for r in value):
             raise UsageError(
-                f"{label}_fields 只适用于行/映射结果（存在非映射行）", code="params")
+                f"{label}_fields applies only to row/mapping results (non-mapping rows present)", code="params")
         available: set[str] = set()
         for r in value:
             available.update(r)
         missing = [f for f in req if f not in available]
         if missing:
             raise UsageError(
-                f"{label}_fields 含未知字段 {missing}；可用字段：{sorted(available)}",
+                f"{label}_fields contains unknown fields {missing}; available fields: {sorted(available)}",
                 code="params")
         return [{f: r.get(f) for f in req} for r in value]
     raise UsageError(
-        f"{label}_fields 只适用于行/映射结果（收到 {type(value).__name__}）", code="params")
+        f"{label}_fields applies only to row/mapping results (got {type(value).__name__})", code="params")
 
 
 def _project_batch(value: "BatchResult", fields: Any, *, fname: str = "") -> "BatchResult":
@@ -448,7 +448,7 @@ def normalize_date(value: Any) -> str:
         return _dt.date.fromisoformat(s[:10]).isoformat()
     except ValueError:
         raise UsageError(
-            f"日期 {value!r} 不合法；需 YYYY-MM-DD（或 YYYYMMDD 紧凑格式）",
+            f"Invalid date {value!r}; expected YYYY-MM-DD (or compact YYYYMMDD)",
             code="range") from None
 
 
@@ -470,16 +470,16 @@ def _legacy_finpipe_hints() -> str:
 PUBLIC_LIMIT_CODES = frozenset({"IP_RATE_LIMITED", "APP_SUSPENDED"})
 TERMINAL_429_CODES = QUOTA_CODES | PUBLIC_LIMIT_CODES
 
-REGISTER_GUIDANCE = "需要独立、稳定的额度请到 https://open.winmale.com 注册免费账号并配置凭证。"
+REGISTER_GUIDANCE = "For an independent, stable quota, sign up for a free account at https://open.winmale.com and configure credentials."
 APIKEY_GUIDANCE = (
-    "API Key 可在 open.winmale.com 开放平台 →「我的应用」→ API Keys 创建/轮换（只展示一次），"
-    "然后设置 WMSHARE_API_KEY 或写入 ~/.wmshare/credentials.env。"
-    "旧版 client_id / client_secret 双 Key 仍然可用。"
+    "Create or rotate an API Key under open.winmale.com Open Platform -> My Applications -> API Keys (shown only once), "
+    "then set WMSHARE_API_KEY or write it to ~/.wmshare/credentials.env. "
+    "The legacy client_id / client_secret key pair remains supported."
 )
-PUBLIC_QUOTA_GUIDANCE = f"免注册额度由全体免注册用户共享，重试无效，请稍后再试；{REGISTER_GUIDANCE}"
+PUBLIC_QUOTA_GUIDANCE = f"The guest quota is shared across all guest users; retrying will not help, try again later; {REGISTER_GUIDANCE}"
 PUBLIC_LIMIT_GUIDANCE = (
-    "免注册访问按来源网络限流，请稍后重试（批量取数可减少请求次数）；"
-    "需要更高频次请到 https://open.winmale.com 注册免费账号并配置凭证。"
+    "Guest access is rate-limited by source network; retry later (batching reduces request count); "
+    "for higher request rates sign up for a free account at https://open.winmale.com and configure credentials."
 )
 
 
@@ -544,9 +544,9 @@ class Client:
         market = str(market or "cn").strip().lower()
         if market not in ("cn", "hk", "us"):
             raise UsageError(
-                f"market 只支持 cn/hk/us，收到 {market!r}", code="market")
+                f"market must be one of cn/hk/us, got {market!r}", code="market")
         if base_url is not None and (not isinstance(base_url, str) or not base_url.strip()):
-            raise UsageError("base_url 必须是非空 URL", code="config")
+            raise UsageError("base_url must be a non-empty URL", code="config")
         if base_url is not None:
             # 端点策略见 _endpoints.py：默认只放行官方主机与本地回环，
             # 其余需显式 opt-in —— OAuth token 会向该 host 明文 POST client_secret。
@@ -554,59 +554,59 @@ class Client:
         self._allow_custom_host = bool(allow_custom_host)
         if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) \
                 or not float(timeout) > 0 or not math.isfinite(float(timeout)):
-            raise UsageError("timeout 必须为正有限秒数", code="config")
+            raise UsageError("timeout must be a positive finite number of seconds", code="config")
         if isinstance(retries, bool) or not isinstance(retries, int) or retries < 0:
-            raise UsageError("retries 必须为非负整数", code="config")
+            raise UsageError("retries must be a non-negative integer", code="config")
         if isinstance(backoff, bool) or not isinstance(backoff, (int, float)) \
                 or not float(backoff) >= 0 or not math.isfinite(float(backoff)):
-            raise UsageError("backoff 必须为非负有限秒数", code="config")
+            raise UsageError("backoff must be a non-negative finite number of seconds", code="config")
         if max_limit is not None and (isinstance(max_limit, bool)
                                       or not isinstance(max_limit, int) or max_limit <= 0):
-            raise UsageError("max_limit 必须为正整数或 None", code="config")
+            raise UsageError("max_limit must be a positive integer or None", code="config")
         if not isinstance(native_batch, bool):
-            raise UsageError("native_batch 必须是布尔值", code="config")
+            raise UsageError("native_batch must be a boolean", code="config")
         if isinstance(native_batch_min, bool) or not isinstance(native_batch_min, int) \
                 or native_batch_min < 1:
-            raise UsageError("native_batch_min 必须是正整数", code="config")
+            raise UsageError("native_batch_min must be a positive integer", code="config")
         if not isinstance(_public_pool, bool):
-            raise UsageError("_public_pool 必须是布尔值", code="config")
+            raise UsageError("_public_pool must be a boolean", code="config")
         self.base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
         if api_key is not None and (not isinstance(api_key, str) or not api_key.strip()):
-            raise UsageError("api_key 必须是非空字符串", code="config")
+            raise UsageError("api_key must be a non-empty string", code="config")
         self.api_key = api_key.strip() if isinstance(api_key, str) else ""
         self.client_id = client_id or ""
         self.client_secret = client_secret or ""
         self._public_pool = _public_pool
         if self.api_key and (self.client_id or self.client_secret):
             raise UsageError(
-                "api_key 不能与 client_id/client_secret 同时提供：单 Key 与旧版双 Key 二选一",
+                "api_key cannot be combined with client_id/client_secret: choose either the single API Key or the legacy key pair",
                 code="config")
         if self._public_pool and (self.api_key or self.client_id or self.client_secret):
             raise UsageError(
-                "_public_pool 与凭证不能同时提供：免注册访问不带凭证；配置了凭证请去掉 _public_pool",
+                "_public_pool cannot be combined with credentials: guest access carries no credentials; remove _public_pool when credentials are configured",
                 code="config")
         if bool(self.client_id) != bool(self.client_secret):
             raise AuthError(
-                "client_id 与 client_secret 需成对提供。"
-                f"不配置则无法取数——{APPID_GUIDANCE}", code="config")
+                "client_id and client_secret must be provided as a pair. "
+                f"Without credentials you cannot fetch data—{APPID_GUIDANCE}", code="config")
         # 外部注入 access_token（托管 MCP 的 Bearer 直透）时不需要凭证；
         # 参数合法性在下方 access_token 块校验（空串/非字符串 → UsageError）。
         if not self.api_key and not self.client_id and not self._public_pool and access_token is None:
             legacy = _legacy_finpipe_hints()
             raise AuthError(
-                "缺少凭证：请先配置自己的开放平台凭证（单 Key：api_key / WMSHARE_API_KEY；"
-                "旧版双 Key：client_id + client_secret / WMSHARE_CLIENT_ID + WMSHARE_CLIENT_SECRET；"
-                "也可写入 ~/.wmshare/credentials.env）。"
-                + (f"\n检测到旧版 finpipe 配置（{legacy}）：本项目已更名 wmshare，"
-                   "凭证配置同步改为 WMSHARE_* 环境变量 / ~/.wmshare/credentials.env，"
-                   "旧配置不再被读取，请迁移。\n" if legacy else "\n")
+                "Missing credentials: configure your own open-platform credentials first (single API Key v2: api_key / WMSHARE_API_KEY; "
+                "legacy pair: client_id + client_secret / WMSHARE_CLIENT_ID + WMSHARE_CLIENT_SECRET; "
+                "or write them to ~/.wmshare/credentials.env)."
+                + (f"\nLegacy finpipe configuration detected ({legacy}): this project is now named wmshare, "
+                   "and credential configuration moved to WMSHARE_* environment variables / ~/.wmshare/credentials.env; "
+                   "old configuration is no longer read—please migrate.\n" if legacy else "\n")
                 # 报错即引导：未配置凭证时首选 Client.from_env()——凭据双缺时自动
                 # 走免注册免费试用（真实数据、按来源网络限流）。回落被关闭
                 # （WMSHARE_DISABLE_ANON=1）时 from_env 也会落到本错误，故文案必须
                 # 自解释，不能把「去用 from_env()」当唯一出口。
-                + "未配置凭证可改用 wmshare.Client.from_env()：凭据双缺时自动免注册"
-                  "免费试用（真实数据）。若已在 from_env() 中仍见本错误，说明设置了"
-                  " WMSHARE_DISABLE_ANON=1 关闭免注册访问，请直接配置上述凭证。\n"
+                + "Without credentials you can use wmshare.Client.from_env(): when both credentials are absent it automatically "
+                  "falls back to the free guest trial (real data). If you see this error from inside from_env(), "
+                  "WMSHARE_DISABLE_ANON=1 is disabling guest access—configure the credentials above directly.\n"
                 + f"{APPID_GUIDANCE}",
                 code="config")
         self.market = market
@@ -632,15 +632,15 @@ class Client:
         if isinstance(backoff_jitter, bool) or not isinstance(backoff_jitter, (int, float)) \
                 or not 0 <= float(backoff_jitter) < 1 \
                 or not math.isfinite(float(backoff_jitter)):
-            raise UsageError("backoff_jitter 需在 [0, 1)", code="config")
+            raise UsageError("backoff_jitter must be in [0, 1)", code="config")
         if isinstance(max_retry_after, bool) or not isinstance(max_retry_after, (int, float)) \
                 or not float(max_retry_after) >= 0 or not math.isfinite(float(max_retry_after)):
-            raise UsageError("max_retry_after 必须为非负有限秒数", code="config")
+            raise UsageError("max_retry_after must be a non-negative finite number of seconds", code="config")
         if ec_warn_threshold is not None and (
                 isinstance(ec_warn_threshold, bool)
                 or not isinstance(ec_warn_threshold, int) or ec_warn_threshold <= 0):
             raise UsageError(
-                "ec_warn_threshold 必须为正整数（单次 eval EC 提示阈值）或 None（关闭提示）",
+                "ec_warn_threshold must be a positive integer (per-eval EC warning threshold) or None (disable warnings)",
                 code="config")
         self.backoff_jitter = float(backoff_jitter)
         self.max_retry_after = float(max_retry_after)
@@ -657,8 +657,8 @@ class Client:
         if not validate:
             # 构造期只提示一次：这是全局开关，调用期反复告警会淹没日志。
             warnings.warn(
-                "Client(validate=False) 已关闭单位量级与不变量校验；结果仅供口径诊断，"
-                "禁止直接用于数值结论。保留守护请去掉该参数；MCP 侧可查 meta.guards_off。",
+                "Client(validate=False) disabled unit-magnitude and invariant validation; results are for caliber diagnostics only—"
+                "do not use them for numeric conclusions. Remove the option to keep guards; MCP responses expose meta.guards_off.",
                 RuntimeWarning, stacklevel=2)
         self._sleep = time.sleep  # 测试注入点：不真实等待
         self._uniform = __import__("random").uniform
@@ -670,7 +670,7 @@ class Client:
         # AuthEpoch 轮换/吊销）原样抛 AuthError，由调用方引导重新生成接入 URL。
         if access_token is not None:
             if not isinstance(access_token, str) or not access_token.strip():
-                raise UsageError("access_token 必须是非空字符串", code="config")
+                raise UsageError("access_token must be a non-empty string", code="config")
             self._token = access_token.strip()
             self._token_exp = float("inf")
 
@@ -753,8 +753,8 @@ class Client:
         """
         if refresh:
             warnings.warn(
-                "Client.anonymous(refresh=True) 已无意义：3.3.0 起免注册访问不再申领、"
-                "落盘凭据，refresh 参数将在 5.0.0 移除；直接删掉该参数即可。",
+                "Client.anonymous(refresh=True) has no effect: since 3.3.0 guest access does not acquire or persist credentials, "
+                "and the refresh parameter will be removed in 5.0.0; simply remove the parameter.",
                 DeprecationWarning, stacklevel=2)
         has_id = bool(str(kw.get("client_id") or "").strip())
         has_secret = bool(str(kw.get("client_secret") or "").strip())
@@ -855,8 +855,8 @@ class Client:
             except requests.RequestException as e:
                 if i == attempts - 1:
                     raise TransportError(
-                        f"网络请求失败（已重试 {self.retries} 次）：{e}。"
-                        "请检查网络连接与代理设置（国内直连不稳定时可配置 HTTPS_PROXY）。",
+                        f"Network request failed after {self.retries} retries: {e}. "
+                        "Check your network connection and proxy settings (configure HTTPS_PROXY if direct connections are unstable).",
                         code="network") from e
                 self._sleep_for_retry(i, None)
                 continue
@@ -929,8 +929,8 @@ class Client:
         """把 OAuth/eval 的非 200 响应统一映射为 WmshareError，并附 AppID 引导。"""
         status = resp.status_code
         code, detail = self._error_detail(resp)
-        label = f"HTTP {status}" + (f"，{code}" if code else "")
-        suffix = f"：{detail}" if detail else ""
+        label = f"HTTP {status}" + (f", {code}" if code else "")
+        suffix = f": {detail}" if detail else ""
         # 索引缺键的原始 detail 会带 Redis namespace / MIDX / 结构体指针等引擎内部
         # 细节（2026-12-22 live 取证），换自述文案时也不能把它拼回信封末尾。
         # 先记标志再清 detail：后续分支要按「缺键」走专属文案，不能靠已清空的串判断。
@@ -943,40 +943,40 @@ class Client:
             self._raise_public_pool_error(resp, status=status, code=code, label=label, suffix=suffix)
         if status == 429:
             retry_after = resp.headers.get("Retry-After") if hasattr(resp, "headers") else None
-            wait = f"（建议 {retry_after} 秒后重试）" if retry_after else ""
+            wait = f" (suggest retrying after {retry_after}s)" if retry_after else ""
             if code in QUOTA_CODES:
                 # 配额终态透传服务端原串（如 EC_BALANCE_EXHAUSTED），便于程序化
                 # except QuotaError 处理；重试已被 _request 抑制。
                 raise QuotaError(
-                    f"配额耗尽（{label}）{wait}{suffix}。{self._quota_guidance()}",
+                    f"Quota exhausted ({label}){wait}{suffix}. {self._quota_guidance()}",
                     code=code, status=status, retry_after=self._retry_after(resp))
             raise LimitError(
-                f"请求被限流（{label}）{wait}{suffix}。请稍后重试，或申请自己的 AppID 提升额度。"
+                f"Request rate-limited ({label}){wait}{suffix}. Retry later, or apply for your own AppID to raise your quota. "
                 f"{APPID_GUIDANCE}",
                 code="rate_limited", status=status, retry_after=self._retry_after(resp))
         if stage == "oauth" and status in (400, 401, 403):
             if self.api_key:
                 raise AuthError(
-                    f"OAuth 认证失败（{label}）{suffix}。"
-                    f"当前 WMSHARE_API_KEY 无效（可能已吊销、过期或轮换）。"
+                    f"OAuth authentication failed ({label}){suffix}. "
+                    f"The current WMSHARE_API_KEY is invalid (it may have been revoked, expired, or rotated). "
                     f"{APIKEY_GUIDANCE}",
                     code=code or "oauth_denied", status=status)
             raise AuthError(
-                f"OAuth 认证失败（{label}）{suffix}。"
-                f"当前 client_id/client_secret 无效。"
+                f"OAuth authentication failed ({label}){suffix}. "
+                f"The current client_id/client_secret is invalid. "
                 f"{APPID_GUIDANCE}",
                 code=code or "oauth_denied", status=status)
         if status in (401, 403):
             if status == 403 and (code == "POLICY_DENIED" or "策略拒绝" in (detail or "")):
                 raise AuthError(
-                    f"服务端策略拒绝该调用（{label}）{suffix}。"
-                    f"这是 AppID 的接口权限范围限制，与额度/凭证无关，换 AppID 不解决，"
-                    f"勿反复重试：请到 open.winmale.com 开放平台检查应用权限，"
-                    f"或改用无此权限要求的其他接口。",
+                    f"Server policy denied this call ({label}){suffix}. "
+                    f"This is an AppID interface-permission scope restriction, unrelated to quota or credentials; changing AppID will not fix it. "
+                    f"Do not retry repeatedly: check application permissions at open.winmale.com Open Platform, "
+                    f"or switch to another interface that does not require this permission.",
                     code=code or "policy_denied", status=status)
             raise AuthError(
-                f"认证或权限被拒绝（{label}）{suffix}。"
-                f"请检查凭证配置；如未申请，按上方指引注册开放平台领取。"
+                f"Authentication or permission denied ({label}){suffix}. "
+                f"Check credential configuration; if you have not applied yet, register on the open platform as described above. "
                 f"{self._cred_guidance()}",
                 code=code or "denied", status=status)
         if status >= 500:
@@ -987,29 +987,29 @@ class Client:
                 # 这里还带 idx 的，多半是「键形态对但快照已失效」（索引重建/过期），
                 # 此时训「不要手写」是错的——引导改用默认解析或重建即可。
                 raise ServerError(
-                    f"索引查找失败（{label}）：服务端没有这个查询索引的快照"
-                    f"（idx 指向的 cache_key 不存在，可能已过期或随重建换名）。"
-                    f"最省事的做法是**不传 idx**——宽度接口与 screener.query 会自动"
-                    f"解析当前市场最新索引。若确实需要固定索引，请重新取 "
-                    f"INDEX_KEYS() 的当前值再传。"
+                    f"Index lookup failed ({label}): the server has no snapshot for this query index "
+                    f"(the cache_key referenced by idx does not exist; it may have expired or been renamed on rebuild). "
+                    f"The simplest fix is to omit idx—breadth interfaces and screener.query automatically "
+                    f"resolve the latest index for the current market. If you truly need a fixed index, fetch the current "
+                    f"INDEX_KEYS() value again and pass it. "
                     f"{suffix}",
                     code="index_not_found", status=status)
             raise ServerError(
-                f"服务端错误（HTTP {status}）{suffix}。已自动重试仍失败，请稍后重试；"
-                "若持续出现请携带时间与请求名到项目 issues 反馈。",
+                f"Server error (HTTP {status}){suffix}. Automatic retries still failed; retry later. "
+                "If it persists, report the time and request name in the project issues.",
                 code=code or "server", status=status)
         if status == 400 and "market mismatch" in (detail or ""):
-            # 网关按 (symbol, market) 对注册表校验的拒绝：给出可执行的中文指引，
+            # 网关按 (symbol, market) 对注册表校验的拒绝：给出可执行指引，
             # 不再透传英文原串（批量路径 _assert_same_market 有同款指引口径）。
             m = re.search(r"market mismatch for (\S+):\s*request=(\w+)\s+"
                           r"registry=MARKET_(\w+)", detail or "")
             if m:
                 reg = m.group(3).lower()
                 raise ApiError(
-                    f"标的市场不匹配（{label}）：{m.group(1)} 属于 {reg} 注册表，"
-                    f"本次请求却以 market={m.group(2).lower()} 发出。"
-                    f"SDK ≥4.9 对 5/6 位代码自动按形态推断市场；推断外的情形"
-                    f"（字母码、特殊码长）请 Client(market='{reg}') 换会话市场。",
+                    f"Symbol market mismatch ({label}): {m.group(1)} belongs to the {reg} registry, "
+                    f"but this request was sent with market={m.group(2).lower()}. "
+                    f"SDK >=4.9 infers market from symbol shape for 5/6-digit codes; for cases outside inference "
+                    f"(letter codes, unusual code lengths) switch the client market with Client(market='{reg}').",
                     code=code or "http", status=status)
         raise ApiError(f"HTTP {status}{suffix}", code=code or "http", status=status)
 
@@ -1017,34 +1017,34 @@ class Client:
                                  label: str, suffix: str) -> NoReturn:
         """免注册访问下 401/403/429 的映射；code 取自服务端公开池网关的拒绝原因。"""
         retry_after = resp.headers.get("Retry-After") if hasattr(resp, "headers") else None
-        wait = f"（建议 {retry_after} 秒后重试）" if retry_after else ""
+        wait = f" (suggest retrying after {retry_after}s)" if retry_after else ""
         if status == 429:
             if code in QUOTA_CODES:
                 raise QuotaError(
-                    f"免注册试用额度已用完（{label}）{wait}{suffix}。{PUBLIC_QUOTA_GUIDANCE}",
+                    f"Guest trial quota exhausted ({label}){wait}{suffix}. {PUBLIC_QUOTA_GUIDANCE}",
                     code=code, status=status, retry_after=self._retry_after(resp))
             if code == "IP_RATE_LIMITED":
                 raise LimitError(
-                    f"本网络的免注册请求次数已达上限（{label}）{wait}{suffix}。"
+                    f"Guest request limit for this network reached ({label}){wait}{suffix}. "
                     f"{PUBLIC_LIMIT_GUIDANCE}",
                     code="ip_rate_limited", status=status, retry_after=self._retry_after(resp))
             if code == "APP_SUSPENDED":
                 raise LimitError(
-                    f"免注册访问暂不可用（{label}）{wait}{suffix}：服务端暂停了免注册额度，"
-                    f"请稍后重试。{REGISTER_GUIDANCE}",
+                    f"Guest access temporarily unavailable ({label}){wait}{suffix}: the server suspended the guest quota; "
+                    f"retry later. {REGISTER_GUIDANCE}",
                     code="pool_unavailable", status=status, retry_after=self._retry_after(resp))
             raise LimitError(
-                f"请求被限流（{label}）{wait}{suffix}。{PUBLIC_LIMIT_GUIDANCE}",
+                f"Request rate-limited ({label}){wait}{suffix}. {PUBLIC_LIMIT_GUIDANCE}",
                 code="rate_limited", status=status, retry_after=self._retry_after(resp))
         if status == 403 and code == "IP_BANNED":
             raise AuthError(
-                f"本网络已被禁止免注册访问（{label}）{suffix}。"
-                f"配置自有应用凭证后不受此限制。{APPID_GUIDANCE}",
+                f"Guest access is banned for this network ({label}){suffix}. "
+                f"Configuring your own application credentials removes this restriction. {APPID_GUIDANCE}",
                 code="ip_banned", status=status)
         raise AuthError(
-            f"免注册访问被拒绝（{label}）{suffix}。"
-            f"该调用可能不在免注册试用范围内，或当前服务端不支持免注册访问；"
-            f"请到 open.winmale.com 注册免费账号并配置凭证后重试。"
+            f"Guest access denied ({label}){suffix}. "
+            f"This call may be outside the guest trial scope, or the server currently does not support guest access; "
+            f"sign up for a free account at open.winmale.com, configure credentials, and retry. "
             f"{APPID_GUIDANCE}",
             code=code or "denied", status=status)
 
@@ -1073,12 +1073,12 @@ class Client:
                 doc = resp.json()
             except ValueError as e:
                 raise ApiError(
-                    f"OAuth 响应不是合法 JSON（HTTP {resp.status_code}）："
-                f"{self._safe_detail(resp.text, 200)}",
+                    f"OAuth response is not valid JSON (HTTP {resp.status_code}): "
+                    f"{self._safe_detail(resp.text, 200)}",
                     code="oauth_response", status=resp.status_code) from e
             if not isinstance(doc, dict):
                 raise ApiError(
-                    f"OAuth 响应格式异常："
+                    f"Malformed OAuth response: "
                     f"{self._safe_detail(json.dumps(doc, ensure_ascii=False), 300)}",
                     code="oauth_response", status=resp.status_code)
             data = doc.get("data") or doc
@@ -1087,8 +1087,8 @@ class Client:
             token = data.get("access_token")
             if not token:
                 raise AuthError(
-                    f"OAuth 未返回 access_token："
-                    f"{self._safe_detail(json.dumps(doc, ensure_ascii=False), 300)}。"
+                    f"OAuth response did not include access_token: "
+                    f"{self._safe_detail(json.dumps(doc, ensure_ascii=False), 300)}. "
                     f"{APPID_GUIDANCE}",
                     code="oauth", status=resp.status_code)
             self._token = token
@@ -1115,8 +1115,8 @@ class Client:
                 # 外部注入 token：没有可换的 secret，401 即令牌失效/被吊销，
                 # 原样抛 AuthError 让调用方走「重新生成接入 URL」路径
                 raise AuthError(
-                    "注入的 access_token 已失效或被吊销（HTTP 401）；"
-                    "托管 MCP 请到控制台重新生成接入 URL",
+                    "The injected access_token has expired or been revoked (HTTP 401); "
+                    "for hosted MCP, regenerate the endpoint URL in the console",
                     code="oauth", status=401)
             # 令牌可能已失效：清缓存强制刷新后重试一次（仅一次，避免环路）
             self._token = ""
@@ -1167,12 +1167,12 @@ class Client:
             doc = resp.json()
         except ValueError as e:
             raise ApiError(
-                f"eval 响应不是合法 JSON（HTTP {resp.status_code}）："
+                f"eval response is not valid JSON (HTTP {resp.status_code}): "
                 f"{self._safe_detail(resp.text, 200)}",
                 code="response", status=resp.status_code) from e
         if not isinstance(doc, dict):
             raise ApiError(
-                f"eval 响应格式异常："
+                f"Malformed eval response: "
                 f"{self._safe_detail(json.dumps(doc, ensure_ascii=False), 300)}",
                 code="response", status=resp.status_code)
         if not doc.get("success", True):
@@ -1183,14 +1183,14 @@ class Client:
             if code.upper() in QUOTA_CODES:
                 # HTTP 200 信封里的配额终态：同样不重试、透传原串。
                 raise QuotaError(
-                    f"eval 失败：{code} {message}。{self._quota_guidance()}",
+                    f"eval failed: {code} {message}. {self._quota_guidance()}",
                     code=code, status=resp.status_code)
             if "RATE" in code.upper() or "QUOTA" in code.upper():
                 raise LimitError(
-                    f"eval 失败：{code} {message}。"
-                    f"请稍后重试，或申请自己的 AppID 提升额度。"
+                    f"eval failed: {code} {message}. "
+                    f"Retry later, or apply for your own AppID to raise your quota. "
                     f"{APPID_GUIDANCE}", code=code, status=resp.status_code)
-            raise ApiError(f"eval 失败: {code} {message}", code=code,
+            raise ApiError(f"eval failed: {code} {message}", code=code,
                            status=resp.status_code)
         self._consume_metering(doc)
         self._consume_upgrade_hint(resp)
@@ -1225,18 +1225,18 @@ class Client:
                 return
             _UPGRADE_HINT_SEEN.add(marker)
         below_min = bool(min_ver) and _semver_tuple(client) < _semver_tuple(min_ver)
-        head = ("当前 SDK 低于最低支持版本" if below_min
-                else "当前 SDK 落后于最新版")
-        latest_txt = f"最新 {latest}" if latest else "最新版未知"
+        head = ("This SDK is below the minimum supported version" if below_min
+                else "This SDK is behind the latest release")
+        latest_txt = f"latest {latest}" if latest else "latest unknown"
         # latest 缺失（服务端未拉到 PyPI）时不能拼出 "wmshare>=" 这种空约束。
         cmd = (f'pip install -U "wmshare>={latest}"' if latest
                else "pip install -U wmshare")
         warnings.warn(
-            f"{head}（客户端 {client}，{latest_txt}"
-            + (f"，最低支持 {min_ver}" if min_ver else "") + "）。"
-            f"升级：{cmd}。"
-            "旧版在批量取数上会按票线性放大 EC（如 kline.snapshot 逐票拼接），"
-            "升级后自动路由批量接口。",
+            f"{head} (client {client}, {latest_txt}"
+            + (f", minimum supported {min_ver}" if min_ver else "") + "). "
+            f"Upgrade: {cmd}. "
+            "Older versions scale EC linearly per symbol for multi-symbol fetches (e.g. kline.snapshot spliced per symbol); "
+            "the upgraded SDK routes to the batch interface automatically.",
             RuntimeWarning, stacklevel=4)
 
     def _consume_metering(self, doc: dict) -> None:
@@ -1252,10 +1252,10 @@ class Client:
         self.last_ec_cost = int(ec)
         if self.ec_warn_threshold is not None and self.last_ec_cost >= self.ec_warn_threshold:
             warnings.warn(
-                f"本次 eval 消耗 {self.last_ec_cost} EC（提示阈值 {self.ec_warn_threshold}）。"
-                "EC 按计算量计费：多标的脚本按标的数逐票计价，批量省请求次数不省 EC；"
-                "全市场快照类数据优先用服务端一次取数接口（如 cli.moneyflow.board()），"
-                "或缩小标的范围。Client(ec_warn_threshold=None) 可关闭本提示。",
+                f"This eval consumed {self.last_ec_cost} EC (warning threshold {self.ec_warn_threshold}). "
+                "EC is billed by compute: multi-symbol scripts bill per symbol, and batching saves requests, not EC; "
+                "for whole-market snapshot data prefer a single server-side fetch (e.g. cli.moneyflow.board()), "
+                "or narrow the symbol set. Client(ec_warn_threshold=None) disables this warning.",
                 stacklevel=3)
 
     def eval_result(self, xs: str | list[str], **kw: Any) -> Any:
@@ -1337,10 +1337,10 @@ class Client:
         """
         allowed_list = [str(m) for m in allowed]
         message = (
-            f"{name} 只覆盖 {'/'.join(allowed_list)} 数据；本次标的 {symbol} "
-            f"属于 {resolved}，已返回空结果（未发请求、未计 EC）。"
-            f"需要 {resolved} 数据请改用对应市场接口，或把标的换成 "
-            f"{'/'.join(allowed_list)} 证券。")
+            f"{name} only covers {'/'.join(allowed_list)} data; symbol {symbol} "
+            f"belongs to {resolved}, so an empty result was returned (no request sent, no EC charged). "
+            f"For {resolved} data use the corresponding market interface, or switch the symbol to a "
+            f"{'/'.join(allowed_list)} security.")
         note = {
             "code": "market_unsupported",
             "message": message,
@@ -1379,16 +1379,16 @@ class Client:
         except CatalogError as e:
             if name.split(".", 1)[0] == "indicator":
                 raise CatalogError(
-                    f"{e}\n提示：调用入口只接受目录函数名（cat.functions_by_domain() 可查）；"
-                    "指标码不是函数名——一票多码用 cli.indicator.metrics(sym, codes)；"
-                    "多票截面用 cli.screener.query(where=..., fields=[...])（服务端索引一次查完，"
-                    "勿逐票循环），少量多票也可用 IndicatorAdapter.many(symbols, codes)。",
+                    f"{e}\nHint: call entry points accept only catalog function names (list them with cat.functions_by_domain()); "
+                    "metric codes are not function names—for one symbol with many codes use cli.indicator.metrics(sym, codes); "
+                    "for a multi-symbol cross-section use cli.screener.query(where=..., fields=[...]) (the server index resolves it in one pass, "
+                    "do not loop per symbol), or for a small set use IndicatorAdapter.many(symbols, codes).",
                     code="function") from e
             # 4.9.5：组合门面名（如 "kline.bars"）不是目录函数。estimate_cost
             # 提示、文档示例里常见这类写法，直接报「未知函数」会让人在 cli.call
             # 字符串路径上编造；友好层确有同名方法时指回属性访问。惰性导入
             # wmshare.api 防循环（运行时两模块均已加载，异常兜底不挡原错误）。
-            if name.count(".") == 1 and "是友好门面方法" not in str(e):
+            if name.count(".") == 1 and "is a friendly facade method" not in str(e) and "是友好门面方法" not in str(e):
                 # catalog.function（2026-12-25）已给「请用 cli.<域>.<方法>()」
                 # 处方时原样上抛；仅 FRIENDLY_INDEX 占位底层（组合面直查型）
                 # 走旧追加分支补 estimate_cost 指引。
@@ -1402,9 +1402,9 @@ class Client:
                 if any(len(e) > 2 and e[1] == ns and e[2] == method
                        for e in friendly):
                     raise CatalogError(
-                        f"{e}\n提示：{name} 是组合门面（友好层方法），不是目录函数——"
-                        f"请用 cli.{ns}.{method}(...) 属性访问；estimate_cost 等"
-                        "提示里的函数名可直接传给 cli.call，组合门面名不行。",
+                        f"{e}\nHint: {name} is a composite facade (friendly-layer method), not a catalog function—"
+                        f"use attribute access cli.{ns}.{method}(...); function names from hints such as estimate_cost "
+                        "can be passed directly to cli.call, but composite facade names cannot.",
                         code="function") from e
             raise
 
@@ -1482,18 +1482,18 @@ class Client:
                 valid = isinstance(value, dict)
             if not valid:
                 raise UsageError(
-                    f"{name}: 参数 {p['name']} 需要 {kind}，收到 {type(value).__name__}",
+                    f"{name}: parameter {p['name']} expects {kind}, got {type(value).__name__}",
                     code="params")
             allowed = p.get("enum")
             if allowed is not None and value not in allowed:
                 raise UsageError(
-                    f"{name}: 参数 {p['name']}={value!r} 不在允许值 {allowed} 内",
+                    f"{name}: parameter {p['name']}={value!r} is not in allowed values {allowed}",
                     code="params")
 
         known = {p["name"] for p in params}
         unknown = set(kwargs) - known
         if unknown:
-            raise UsageError(f"{name}: 未知参数 {sorted(unknown)}；合法参数 {sorted(known)}",
+            raise UsageError(f"{name}: unknown parameters {sorted(unknown)}; valid parameters {sorted(known)}",
                              code="params")
         # None = 「未提供」（2026-12-10）：可选参数（有 default 或非 required）
         # 传 None 直接剔除，不落 XS 字面量、不触发类型校验——门面把可选区间参数
@@ -1507,7 +1507,7 @@ class Client:
             if p["name"] in kwargs:
                 _validate(p, kwargs[p["name"]])
             if not provided and "default" not in p and p.get("required"):
-                raise UsageError(f"{name}: 缺少必填参数 {p['name']}", code="params")
+                raise UsageError(f"{name}: missing required parameter {p['name']}", code="params")
         # 下界 Fail-Fast（0 EC）：limit/lim/n <= 0 不得穿透到服务端静默回落默认条数
         # 或内核默认 200 行（docs/INTERFACE_SPEC.md §2.2 规则 3）；
         # 目录显式声明 default=0 的受控枚举面（如 board.concept_list limit=0 全量）放行 0。
@@ -1518,8 +1518,8 @@ class Client:
                     if isinstance(v, int) and not isinstance(v, bool):
                         if v < 0 or (v == 0 and p.get("default") != 0):
                             raise UsageError(
-                                f"{name}: {p['name']}={v} 必须为正整数（>= 1；"
-                                "不支持传 0 表示不限条数）",
+                                f"{name}: {p['name']}={v} must be a positive integer (>= 1; "
+                                "0 is not supported to mean unlimited)",
                                 code="params")
         if self.max_limit is not None:
             # 门面级抬升线（服务端帽**高于**通用 500 的门面，见 _FACADE_LIMIT_RAISE）：
@@ -1548,16 +1548,16 @@ class Client:
                         # 把用户推向单笔大页（2026-11-30 实锤的日更反模式）。
                         domain = ""
                         if name.startswith("kline."):
-                            domain = (f"；kline 服务端单次窗口上限 {KLINE_SERVER_CAP}，"
-                                      "更长历史请用 cli.kline.bars(begin=, end=)"
-                                      "（SDK 自动锚点分页；区间按扫描窗计费、"
-                                      "每片 ≤max_limit 行，窄区间用 n= 更省）")
+                            domain = (f"; kline server-side single-window cap is {KLINE_SERVER_CAP}, "
+                                      "for longer history use cli.kline.bars(begin=, end=)"
+                                      " (the SDK pages by anchor automatically; ranges bill by scan window, "
+                                      "each page <= max_limit rows, narrow ranges with n= are cheaper)")
                         elif name.startswith("moneyflow."):
-                            domain = (f"；moneyflow 服务端单次上限 {MONEYFLOW_SERVER_CAP}，"
-                                      "更长历史请用 cli.moneyflow.bars(begin=, end=)")
+                            domain = (f"; moneyflow server-side single-request cap is {MONEYFLOW_SERVER_CAP}, "
+                                      "for longer history use cli.moneyflow.bars(begin=, end=)")
                         raise LimitError(
-                            f"{name}: {p['name']}={v} 超过单次请求上限 {_line}"
-                            "（防止单次拉取过大；可在 Client(max_limit=...) 调整，设 None 关闭）"
+                            f"{name}: {p['name']}={v} exceeds the per-request limit {_line}"
+                            " (prevents oversized single fetches; adjust via Client(max_limit=...), set None to disable)"
                             f"{domain}",
                             code="limit")
         # 受控帽低于通用预检线的门面（_FACADE_LIMIT_CAPS）：同样只拦 int 实值，
@@ -1569,9 +1569,9 @@ class Client:
                     v = kwargs.get(p["name"], p.get("default"))
                     if isinstance(v, int) and not isinstance(v, bool) and v > cap:
                         raise LimitError(
-                            f"{name}: limit={v} 超过单次上限 {cap}"
-                            "（公开合同帽，SDK 同帽预检；更长历史请用"
-                            " holdertrade.by_date 按公告日取，或分段查询）",
+                            f"{name}: limit={v} exceeds the per-request cap {cap}"
+                            " (public contract cap, enforced client-side at the same value; for longer history use"
+                            " holdertrade.by_date by announcement date, or query in segments)",
                             code="limit")
         def _provided(p: dict) -> bool:
             return p["name"] in kwargs or (sym_override is not None and p["name"] == sym_param)
@@ -1625,7 +1625,7 @@ class Client:
         标的参数（sym/symbol/stk）自动归一：去 cn./sh./sz./bj. 前缀与 .SH/.SZ/.BJ 后缀。
         """
         if _units not in ("base", "native"):
-            raise UsageError('_units 只支持 "base"（默认，换算基础单位）或 "native"（脚本原值）',
+            raise UsageError('_units must be "base" (default, convert to base units) or "native" (raw script values)',
                              code="units")
         self.last_market_note = None
         _normalize_field_list(_fields)  # 早失败：格式错误在发请求前就报
@@ -1710,9 +1710,9 @@ class Client:
                 # 门面名直调形参按目录合同（kline.bars 门面用 symbol/n，
                 # 底层 query_bars 用 sym/limit）——报错必须教正确写法
                 raise UsageError(
-                    f"{e}\n提示：{fn['resolved_from']} 是友好门面名，已解析到目录"
-                    f"函数 {emit_name}；形参按目录合同，形参写法不同时请直接 "
-                    f"cli.{fn['resolved_from']}(...) 属性访问", code="params") from e
+                    f"{e}\nHint: {fn['resolved_from']} is a friendly facade name, resolved to catalog "
+                    f"function {emit_name}; parameter names follow the catalog contract—if they differ, call the facade directly via "
+                    f"cli.{fn['resolved_from']}(...) attribute access", code="params") from e
             raise
         normalizer = fn.get("normalize_with")
         if normalizer and not _raw:
@@ -1797,7 +1797,7 @@ class Client:
         arr_param = next((p["name"] for p in (impl_fn.get("params") or [])
                           if p.get("type") == "array"), None)
         if arr_param is None:
-            raise UsageError(f"{impl}: 批量原生实现缺少数组参数", code="params")
+            raise UsageError(f"{impl}: native batch implementation is missing an array parameter", code="params")
         # 与 call_batch 同口径：归一 + 去重（保持首现顺序）；跨市场混批同拒。
         explicit = kwargs.get("market")
         batch_mk = normalize_market(explicit) \
@@ -1838,19 +1838,19 @@ class Client:
         _fields 语义与 call() 一致：逐标的做列投影（标量结果保持原样）。
         """
         if on_error not in ("raise", "skip"):
-            raise UsageError('on_error 只支持 "raise" 或 "skip"', code="params")
+            raise UsageError('on_error must be "raise" or "skip"', code="params")
         if _units not in ("base", "native"):
-            raise UsageError('_units 只支持 "base"（默认，换算基础单位）或 "native"（脚本原值）',
+            raise UsageError('_units must be "base" (default, convert to base units) or "native" (raw script values)',
                              code="units")
         fn = self._resolve_function(name)
         params = fn.get("params") or self.catalog.inventory_params(name)
         sym_param = next((p["name"] for p in params
                           if p["name"] in self.BATCH_SYMBOL_PARAMS), None)
         if sym_param is None:
-            raise UsageError(f"{name}: 没有标的参数（sym/symbol/stk/code），不支持批量调用",
+            raise UsageError(f"{name}: no symbol parameter (sym/symbol/stk/code); batch calls are not supported",
                              code="params")
         if sym_param in kwargs:
-            raise UsageError(f"{name}: 批量调用请用 symbols 指定标的，不要在 kwargs 传 {sym_param}",
+            raise UsageError(f"{name}: pass symbols via the symbols argument for batch calls, not {sym_param} in kwargs",
                              code="params")
         explicit = kwargs.get("market")
         batch_mk = normalize_market(explicit) \
@@ -1869,9 +1869,9 @@ class Client:
                                            _fields=_fields)
         if self.max_limit is not None and len(syms) > self.max_limit:
             raise LimitError(
-                f"{name}: 批量标的数 {len(syms)} 超过上限 {self.max_limit}"
-                f"（请分批，如 codes[i:i+{self.max_limit}]；"
-                "或直接用 batch_all() 自动分批、batch_iter() 逐批处理）",
+                f"{name}: batch symbol count {len(syms)} exceeds the limit {self.max_limit}"
+                f" (split into batches, e.g. codes[i:i+{self.max_limit}]; "
+                "or use batch_all() to batch automatically, or batch_iter() to process batch by batch)",
                 code="limit")
         if on_error == "skip":
             results: dict[str, Any] = {}
@@ -1899,9 +1899,9 @@ class Client:
             # 拼接护栏：EC 随票数线性放大（如均线首算类接口 10,250 EC/票 × N）。
             # 仅提示不阻断——数据量驱动型接口（如资金流全历史）本就该批量拉。
             warnings.warn(
-                f"{name}: 逐票拼接 {len(syms)} 票进单次 eval，总 EC 按票数放大；"
-                "若该接口单票成本高请优先使用批量原生接口（如 kline.snapshot_batch），"
-                "否则建议分批 + 增量拉取。",
+                f"{name}: splicing {len(syms)} symbols into one eval scales total EC with symbol count; "
+                "if the per-symbol cost is high prefer the native batch interface (e.g. kline.snapshot_batch), "
+                "otherwise batch and fetch incrementally.",
                 stacklevel=3)
         pairs = []
         emit_name = str(fn.get("name") or name)  # 别名不跨命名空间，ns 沿用原值
@@ -1914,12 +1914,12 @@ class Client:
         result = self._eval_result_with_anchor(
             xs, anchor=syms[0], mk=normalize_market(batch_mk or self.market))
         if not isinstance(result, dict):
-            raise ApiError(f"{name}: 批量返回不是 MAP（{type(result).__name__}）", code="batch")
+            raise ApiError(f"{name}: batch response is not a MAP ({type(result).__name__})", code="batch")
         missing = [sym for sym in syms if sym not in result]
         if missing:
             raise ApiError(
-                f"{name}: 批量返回缺少 {len(missing)} 个标的：{missing[:10]}"
-                + (f" 等 {len(missing)} 个" if len(missing) > 10 else ""),
+                f"{name}: batch response is missing {len(missing)} symbols: {missing[:10]}"
+                + (f" and {len(missing)} total" if len(missing) > 10 else ""),
                 code="batch_missing",
             )
         if not _raw and _units == "base":
@@ -1966,25 +1966,25 @@ class Client:
             foreign.extend((x, om) for x in missing if x in other)
         if not foreign:
             return
-        langs = {"cn": "A 股", "hk": "港股", "us": "美股"}
-        sample = "、".join(f"{c}（{langs[m]}）" for c, m in foreign[:5])
-        extra = f" 等 {len(foreign)} 个" if len(foreign) > 5 else ""
+        langs = {"cn": "A-shares", "hk": "HK", "us": "US"}
+        sample = ", ".join(f"{c} ({langs[m]})" for c, m in foreign[:5])
+        extra = f" and {len(foreign)} total" if len(foreign) > 5 else ""
         raise UsageError(
-            f"{name}: 代码 {sample}{extra} 不属于当前市场（Client market={mk}）。"
-            "批量不支持跨市场混批——网关只校验请求锚点，他市场代码会在本市场引擎上下文"
-            "里走错数据管线，返回的 close/涨跌幅等数值不可信。"
-            f"请按市场分别调用 Client(market=\"cn\"/\"hk\"/\"us\")："
-            "A 股全市场 11 批 + 港股 6 批 + 美股 12 批 = 29 次请求。",
+            f"{name}: symbols {sample}{extra} do not belong to the current market (Client market={mk}). "
+            "Mixed-market batches are not supported—the gateway validates only the request anchor, and foreign-market codes "
+            "resolve through the wrong data pipeline in this market's engine context, making close/percent values unreliable. "
+            f"Call Client(market=\"cn\"/\"hk\"/\"us\") separately per market: "
+            "full A-share market 11 batches + HK 6 batches + US 12 batches = 29 requests.",
             code="market")
 
     def _batch_size(self, batch_size: int | None, name: str) -> int:
         size = int(batch_size) if batch_size is not None else (self.max_limit or 500)
         if size <= 0:
-            raise UsageError(f"{name}: batch_size 必须为正整数，收到 {size}", code="params")
+            raise UsageError(f"{name}: batch_size must be a positive integer, got {size}", code="params")
         if self.max_limit is not None and size > self.max_limit:
             raise UsageError(
-                f"{name}: batch_size={size} 超过单批上限 {self.max_limit}"
-                f"（单批最大 {self.max_limit} 个标的；可调 Client(max_limit=...)）",
+                f"{name}: batch_size={size} exceeds the per-batch limit {self.max_limit}"
+                f" (at most {self.max_limit} symbols per batch; adjust via Client(max_limit=...))",
                 code="params")
         return size
 
@@ -2015,14 +2015,14 @@ class Client:
         参数错误在**调用时**立即抛出（不等待首次迭代）。
         """
         if on_batch_error not in ("raise", "skip"):
-            raise UsageError('on_batch_error 只支持 "raise" 或 "skip"', code="params")
+            raise UsageError('on_batch_error must be "raise" or "skip"', code="params")
         if "_df" in kwargs:
             # 2.0 起 call() 已无 _df；批量入口的 results 恒为行数组，
             # 这里显式拦截以防 _df 被当成 XS 参数下发（报错更可读）。
             raise UsageError(
-                f"{name}: 批量入口不支持 _df（2.0 已移除）——results 保持规范化行数组；"
-                "长表用 BatchResult.to_df()（每标的一行），"
-                "门面级 DataFrame 请逐批对 results 取值后自转。", code="params")
+                f"{name}: batch entry points do not support _df (removed in 2.0)—results stay as normalized row arrays; "
+                "use BatchResult.to_df() for the long table (one row per symbol); "
+                "for facade-level DataFrames take values from results per batch and convert yourself.", code="params")
         size = self._batch_size(batch_size, name)
         syms = self._canon_batch_symbols(name, symbols, kwargs)
         explicit = kwargs.get("market")
@@ -2053,19 +2053,19 @@ class Client:
                 # 配额耗尽（周钱包空/当日到顶）：换默认应用凭证或等周补/充值后，
                 # 从断点续跑；限流的「500 次/小时」文案对配额场景是误导。
                 raise QuotaError(
-                    f"{name}: 第 {idx}/{total} 批配额耗尽（已完成 {start} / {len(syms)} 个标的）。"
-                    f"{QUOTA_GUIDANCE}"
-                    f"恢复后请续跑：batch_all({name!r}, codes[{start}:])。"
-                    f"原始错误：{e}", code=getattr(e, "code", ""), status=429,
+                    f"{name}: batch {idx}/{total} quota exhausted ({start} / {len(syms)} symbols completed). "
+                    f"{QUOTA_GUIDANCE} "
+                    f"Resume after recovery: batch_all({name!r}, codes[{start}:]). "
+                    f"Original error: {e}", code=getattr(e, "code", ""), status=429,
                     retry_after=getattr(e, "retry_after", None)) from e
             except LimitError as e:
                 if getattr(e, "code", "") == "rate_limited" or getattr(e, "status", None) == 429:
                     raise LimitError(
-                        f"{name}: 第 {idx}/{total} 批触发限流（已完成 {start} / {len(syms)} 个标的）。"
-                        "服务端按请求次数限流（免费档 500 次/小时、5000 次/日）；"
-                        f"请稍后续跑：batch_all({name!r}, codes[{start}:])；"
-                        "或调大 batch_size 减少请求次数、申请更高档位。"
-                        f"原始错误：{e}", code="rate_limited", status=429,
+                        f"{name}: batch {idx}/{total} rate-limited ({start} / {len(syms)} symbols completed). "
+                        "The server rate-limits by request count (free tier 500/hour, 5,000/day); "
+                        f"resume later: batch_all({name!r}, codes[{start}:]); "
+                        "or increase batch_size to reduce request count, or apply for a higher tier. "
+                        f"Original error: {e}", code="rate_limited", status=429,
                         retry_after=getattr(e, "retry_after", None)) from e
                 raise
             except WmshareError as e:
@@ -2199,9 +2199,9 @@ class Client:
         # 2026-12-09 公开化，经属性直达 cli.rptdom.*）。底层亦可 cli.call。
         if ns in INTERNAL_CATALOG_NS:
             raise AttributeError(
-                f"命名空间 {ns!r} 是内部实现，不经属性直达；"
-                f"三表与审计请用 cli.statements.balance/income/cashflow/indicators/audit；"
-                f"确需底层请 cli.call({ns + '.xxx'!r}, ...)")
+                f"Namespace {ns!r} is internal and not accessible as an attribute; "
+                f"use cli.statements.balance/income/cashflow/indicators/audit for statements and audit; "
+                f"for low-level access use cli.call({ns + '.xxx'!r}, ...)")
         cls = FRIENDLY_NAMESPACES.get(ns)
         if cls is not None:
             return cls(self)
@@ -2210,8 +2210,8 @@ class Client:
             return gcls(self)
         if ns not in self.catalog.namespaces():
             raise AttributeError(
-                f"命名空间 {ns!r} 不在目录中；可用友好入口 "
-                f"{sorted(FRIENDLY_NAMESPACES)} 或底层命名空间 "
+                f"Namespace {ns!r} is not in the catalog; available friendly entries "
+                f"{sorted(FRIENDLY_NAMESPACES)} or low-level namespaces "
                 f"{sorted(self.catalog.namespaces() - INTERNAL_CATALOG_NS)}")
         return _Namespace(self, ns)
 

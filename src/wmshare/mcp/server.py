@@ -26,11 +26,11 @@ from wmshare.mcp.core import Envelope, MCPRuntime, credential_values, error
 
 OutputMode = Literal["sample", "count", "summary"]
 MarketName = Literal["cn", "hk", "us"]
-MarketArg = Annotated[MarketName | None, Field(description="目标市场 cn/hk/us；缺省用 server 配置市场")]
-OutputArg = Annotated[OutputMode, Field(description="sample 返回样例；count 只返回计数；summary 返回压缩摘要")]
-MaxRowsArg = Annotated[int, Field(ge=1, le=MAX_ROWS, description="单次返回的最大行数，硬上限 200")]
-LimitArg = Annotated[int, Field(ge=1, le=100, description="返回条数上限")]
-DateArg = Annotated[str | None, Field(description="日期，格式 YYYY-MM-DD")]
+MarketArg = Annotated[MarketName | None, Field(description="Target market: cn/hk/us; defaults to the server-configured market")]
+OutputArg = Annotated[OutputMode, Field(description="sample returns sample rows; count returns only the row count; summary returns an aggregated summary")]
+MaxRowsArg = Annotated[int, Field(ge=1, le=MAX_ROWS, description="Maximum rows returned per call; hard cap is 200")]
+LimitArg = Annotated[int, Field(ge=1, le=100, description="Maximum number of rows to return")]
+DateArg = Annotated[str | None, Field(description="Date in YYYY-MM-DD format")]
 
 StatementAction = Literal[
     "income", "balance", "cashflow", "indicators", "audit",
@@ -135,22 +135,25 @@ def build_server(
         stateless_http=stateless_http,
         json_response=json_response,
         instructions=(
-            f"{SOURCE}：29 个 task tools 覆盖高频与结论级数据面；长尾 friendly API 用 "
-            "wmshare_call(mode='api')，目录函数批量用 wmshare_batch(params=...)。"
-            "先离线 search/contract，再取数；多标的不要逐票循环。"
-            "按意图选工具：估值分位→wmshare_metrics($PCT_*)或 "
-            "wmshare_valuation(action='hist_stats')；指数估值→wmshare_market"
-            "(domain='index')；全市场选股→wmshare_screen(action='query')；"
-            "收息排行/诊断→wmshare_income；单股回测→wmshare_backtest；"
-            "ETF 净值/溢价/持仓→wmshare_etf；宏观时序→wmshare_macro；"
-            "龙虎榜→wmshare_toplist；期货主力→wmshare_futures；"
-            "公告 PDF 结构化→wmshare_pdf；名字/代码不确定→先 "
-            "wmshare_search/wmshare_symbols。"
-            "N 票×指标当前值截面→wmshare_screen(action='query', params={'fields':[…]}) "
-            "（服务端索引一次查完，勿逐票 metrics）；动手前大消耗用 "
-            "wmshare_call(mode='cost') 预估（批量省请求次数不省算力）。"
-            "比率/涨跌幅/分位/占比一律小数（0.0396=3.96%，0.803=80.3%），金额=元，量=股；"
-            "*_pct 无例外。DataError 是数据守护报警，不要静默忽略。"
+            f"{SOURCE}: 29 task tools cover high-frequency and conclusion-level datasets. "
+            "Use wmshare_call(mode='api') for long-tail friendly APIs, and "
+            "wmshare_batch(params=...) for batching catalog functions. "
+            "Search/contract offline first, then fetch data; never loop symbol by symbol for multi-symbol tasks. "
+            "Route by intent: valuation percentiles -> wmshare_metrics($PCT_*) or "
+            "wmshare_valuation(action='hist_stats'); index valuation -> wmshare_market"
+            "(domain='index'); whole-market screening -> wmshare_screen(action='query'); "
+            "dividend rankings/diagnostics -> wmshare_income; single-stock backtest -> wmshare_backtest; "
+            "ETF NAV/premium/holdings -> wmshare_etf; macro series -> wmshare_macro; "
+            "dragon-tiger list -> wmshare_toplist; futures main contracts -> wmshare_futures; "
+            "structured announcement PDFs -> wmshare_pdf; uncertain names/codes -> start with "
+            "wmshare_search/wmshare_symbols. "
+            "N symbols x current metric values -> wmshare_screen(action='query', params={'fields':[...]}) "
+            "(the server index resolves it in one pass; do not loop wmshare_metrics per symbol). "
+            "Estimate large calls beforehand with wmshare_call(mode='cost') "
+            "(batching saves request count, not compute). "
+            "Ratios/returns/percentiles/share percentages are always decimals "
+            "(0.0396=3.96%, 0.803=80.3%), amounts are in yuan, volume is in shares; "
+            "*_pct has no exceptions. DataError is a data-guard alert: do not silently ignore it."
         ),
     )
 
@@ -182,114 +185,114 @@ def build_server(
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 50,
     ) -> dict[str, Any]:
-        """查看版本、市场、凭证、目录、能力覆盖和配置指引（零凭证可用）。"""
+        """Show version, market, credentials, catalog, capability coverage, and setup guidance (works without credentials)."""
         return tools.status(rt, output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_search(
-        query: Annotated[str, Field(description="中文关键词、英文函数名、指标码、标的名或代码；多词空白切分（AND），命中行附类目 group、场景匹配类型 matched 与推荐门面")],
+        query: Annotated[str, Field(description="Chinese or English keywords, function name, metric code, symbol name or code; multiple words are split on whitespace (AND); hits include group, match type matched, and recommended facade")],
         kind: Annotated[
             Literal["all", "function", "metric", "symbol", "api"],
-            Field(description=f"检索类型；api 搜索 {apis.route_count()} 个 SDK friendly API"),
+            Field(description=f"Search type; api searches all {apis.route_count()} SDK friendly APIs"),
         ] = "all",
         market: MarketArg = None,
-        limit: Annotated[int, Field(ge=1, le=50, description="最多返回条数")] = 10,
+        limit: Annotated[int, Field(ge=1, le=50, description="Maximum number of results")] = 10,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 20,
     ) -> dict[str, Any]:
-        """离线搜索函数、指标码、friendly API 和标的；任何名字/代码先查这里。"""
+        """Offline search across functions, metric codes, friendly APIs, and symbols; start here for any name or code."""
         return tools.search(rt, query, kind=kind, market=market, limit=limit,
                             output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_contract(
-        name: Annotated[str, Field(description="目录函数名、指标码或 friendly API target")],
+        name: Annotated[str, Field(description="Catalog function name, metric code, or friendly API target")],
         kind: Annotated[
             Literal["function", "metric", "api"],
-            Field(description="合同类型：catalog function、指标码或 SDK friendly API"),
+            Field(description="Contract kind: catalog function, metric code, or SDK friendly API"),
         ] = "function",
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 50,
     ) -> dict[str, Any]:
-        """查询函数、指标或 friendly API 合同：参数、返回、单位、示例、推荐 tool。"""
+        """Look up a function, metric, or friendly API contract: parameters, return shape, units, examples, and recommended tool."""
         return tools.contract(rt, name, kind=kind, output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_symbols(
-        query: Annotated[str, Field(description="公司名、拼音、别名或证券代码")],
+        query: Annotated[str, Field(description="Company name, pinyin, alias, or security code")],
         market: MarketArg = None,
-        limit: Annotated[int, Field(ge=1, le=50, description="最多返回标的数")] = 20,
+        limit: Annotated[int, Field(ge=1, le=50, description="Maximum number of symbols to return")] = 20,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 20,
     ) -> dict[str, Any]:
-        """把公司名、拼音、别名或代码解析为 SDK 标的代码。"""
+        """Resolve a company name, pinyin, alias, or code to a canonical SDK symbol code."""
         return tools.symbols(rt, query, market=market, limit=limit,
                              output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_quote(
-        symbols: Annotated[list[str], Field(description="同市场标的列表；多只自动批量，不要逐票循环")],
+        symbols: Annotated[list[str], Field(description="List of symbols in the same market; multiple symbols are batched automatically—do not loop per symbol")],
         market: MarketArg = None,
-        live: Annotated[bool, Field(description="true=盘中最新；false=最近快照")] = True,
+        live: Annotated[bool, Field(description="true=live intraday quote; false=latest snapshot")] = True,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 50,
     ) -> dict[str, Any]:
-        """取一只或多只同市场标的的最新/盘中报价；多只自动批量。"""
+        """Fetch the latest/intraday quote for one or more symbols in the same market; multiple symbols are batched automatically."""
         return tools.quote(rt, symbols, market=market, live=live,
                            output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_history(
-        symbol: Annotated[str, Field(description="标的代码；先用 wmshare_symbols 解析")],
+        symbol: Annotated[str, Field(description="Symbol code; resolve it with wmshare_symbols first")],
         market: MarketArg = None,
-        n: Annotated[int | None, Field(ge=1, le=10000, description="最近 K 线根数；与 begin/end 二选一")] = None,
-        adj: Annotated[Literal["qfq", "hfq"] | None, Field(description="复权：qfq 前复权或 hfq 后复权")] = None,
+        n: Annotated[int | None, Field(ge=1, le=10000, description="Number of most recent bars; use either n or begin/end")] = None,
+        adj: Annotated[Literal["qfq", "hfq"] | None, Field(description="Price adjustment: qfq forward-adjusted or hfq backward-adjusted")] = None,
         begin: DateArg = None,
         end: DateArg = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取个股日 K：支持 n、前/后复权和 begin/end 区间；begin/end 必须成对。
+        """Fetch daily stock bars: supports n, forward/backward adjustment, and begin/end ranges; begin/end must be paired.
 
-        多票批量走 wmshare_batch(function='kline.query_bars', symbols=[...])；勿逐票循环本工具。"""
+        For multiple symbols use wmshare_batch(function='kline.query_bars', symbols=[...]); do not loop this tool per symbol."""
         return tools.history(rt, symbol, market=market, n=n, adj=adj,
                              begin=begin, end=end, output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_metrics(
-        symbol: Annotated[str, Field(description="标的代码")],
-        codes: Annotated[list[str], Field(description="离线目录中真实存在的指标码；先 search 再调用")],
+        symbol: Annotated[str, Field(description="Symbol code")],
+        codes: Annotated[list[str], Field(description="Metric codes that exist in the offline catalog; search before calling")],
         market: MarketArg = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """先校验指标码存在，再批量取一只标的的多个指标当前值（单票多码）。
+        """Validate metric codes against the catalog, then fetch current values for multiple metrics for one symbol (one symbol, many codes).
 
-        多票指标截面用 wmshare_screen(action='query', where=..., params={'fields': codes})
-        （服务端索引一次查完，EC 不随标的数放大）或 wmshare_valuation(action='daily_basic_multi')；勿逐票循环本工具。"""
+        For a multi-symbol metric cross-section use wmshare_screen(action='query', where=..., params={'fields': codes})
+        (the server index resolves it in one pass; EC does not scale with symbol count) or wmshare_valuation(action='daily_basic_multi'); do not loop this tool per symbol."""
         return tools.metrics(rt, symbol, codes, market=market,
                              output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_company(
-        symbol: Annotated[str, Field(description="标的代码")],
+        symbol: Annotated[str, Field(description="Symbol code")],
         market: MarketArg = None,
-        include: Annotated[list[CompanyBlock] | None, Field(description="公司研究包含的块；缺省取高频研究包")] = None,
-        years: Annotated[int, Field(ge=1, le=10, description="报表年份数")] = 3,
-        limit: Annotated[int, Field(ge=1, le=100, description="分红/公告等块条数")] = 20,
+        include: Annotated[list[CompanyBlock] | None, Field(description="Company research blocks to include; defaults to the high-frequency research package")] = None,
+        years: Annotated[int, Field(ge=1, le=10, description="Number of fiscal years of statements")] = 3,
+        limit: Annotated[int, Field(ge=1, le=100, description="Row limit for dividend/notice blocks")] = 20,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取公司研究包：档案、报表、指标、分红、公告等可选块（单票）。
+        """Fetch a company research package: optional profile, statements, indicators, dividends, and notices blocks (single symbol).
 
-        多票对比先用 wmshare_screen(action='query') 圈定候选再逐个深查；勿全市场循环本工具。"""
+        For multi-symbol comparison, shortlist candidates with wmshare_screen(action='query') first, then drill down one by one; do not loop this tool across the whole market."""
         return tools.company(rt, symbol, market=market, include=include,
                              years=years, limit=limit, output=output,
                              max_rows=max_rows)
@@ -302,31 +305,31 @@ def build_server(
                 "boolean", "breadth_summary", "breadth_bins", "breadth_industries",
                 "top_movers", "industries", "industry_members", "query",
             ],
-            Field(description="筛选动作；boolean 需要 symbol/test，query 需要 where"),
+            Field(description="Screen action; boolean requires symbol/test, query requires where"),
         ],
-        symbol: Annotated[str | None, Field(description="单票筛选用的标的代码")] = None,
+        symbol: Annotated[str | None, Field(description="Symbol code for single-stock screening")] = None,
         test: Annotated[
             Literal[
                 "limit_up", "limit_down", "above_ma20", "ma60_up", "breakout_ma20",
                 "momentum_20d", "pullback_20d", "volume_spike",
             ] | None,
-            Field(description="action=boolean 时的筛选器"),
+            Field(description="Screener to run when action=boolean"),
         ] = None,
-        params: Annotated[dict[str, Any] | None, Field(description="筛选器额外参数，如 min_chg/min_ratio；query 可带 order/offset/fields")] = None,
-        idx: Annotated[str | None, Field(description="宽度/涨跌榜/条件选股的服务端索引键")] = None,
-        industry: Annotated[str | None, Field(description="industry_members 需要的行业 id")] = None,
+        params: Annotated[dict[str, Any] | None, Field(description="Extra screener parameters such as min_chg/min_ratio; query may include order/offset/fields")] = None,
+        idx: Annotated[str | None, Field(description="Server-side index key for breadth/top movers/query screening")] = None,
+        industry: Annotated[str | None, Field(description="Industry id required by industry_members")] = None,
         limit: LimitArg = 20,
-        desc: Annotated[bool, Field(description="top_movers / query 的 order 是否降序")] = True,
-        where: Annotated[str | None, Field(description="action=query 的条件表达式（$码 用 && / || / !，比率=小数）")] = None,
-        normalize_last: Annotated[bool, Field(description="action=query 时是否把未带 _LAST 的已物化指标码自动归一到 *_LAST（默认开启）")] = True,
+        desc: Annotated[bool, Field(description="Whether top_movers / query order is descending")] = True,
+        where: Annotated[str | None, Field(description="Filter expression for action=query ($codes use && / || / !; ratios are decimals)")] = None,
+        normalize_last: Annotated[bool, Field(description="For action=query, automatically normalize materialized metric codes without _LAST to *_LAST (default on)")] = True,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 100,
     ) -> dict[str, Any]:
-        """取单票筛选、全市场条件选股、宽度、行业分布、涨跌榜或行业成分。
+        """Run single-stock screening, whole-market query screening, breadth, industry distribution, top movers, or industry members.
 
-        示例：action='query', where='$ROE_TTM_LAST>0.15', limit=20（全市场条件选股，
-        data.count=真实命中数）；action='breadth_summary'（涨跌全景）；
-        action='boolean', symbol='600519', test='above_ma20'（单票筛选）。"""
+        Examples: action='query', where='$ROE_TTM_LAST>0.15', limit=20 (whole-market screening;
+        data.count is the true hit count); action='breadth_summary' (market breadth);
+        action='boolean', symbol='600519', test='above_ma20' (single-stock screen)."""
         return tools.screen(rt, action, symbol=symbol, test=test, params=params,
                             idx=idx, industry=industry, limit=limit, desc=desc,
                             where=where, output=output, max_rows=max_rows,
@@ -337,26 +340,26 @@ def build_server(
     def wmshare_disclosures(
         kind: Annotated[
             Literal["notice", "filing", "forecast", "dividend", "workout"],
-            Field(description="披露族；高级公告查询请用 wmshare_notice"),
+            Field(description="Disclosure family; use wmshare_notice for advanced announcement queries"),
         ] = "notice",
-        symbol: Annotated[str | None, Field(description="单票查询标的；部分全市场查询可空")] = None,
+        symbol: Annotated[str | None, Field(description="Symbol for single-stock queries; optional for some whole-market queries")] = None,
         market: MarketArg = None,
-        window: Annotated[str, Field(description="相对窗口，如 3m/6m/1y 或正整数天数")] = "3m",
-        keyword: Annotated[str, Field(description="公告标题关键词")] = "",
+        window: Annotated[str, Field(description="Relative window, e.g. 3m/6m/1y or a positive integer number of days")] = "3m",
+        keyword: Annotated[str, Field(description="Announcement title keyword")] = "",
         begin: DateArg = None,
         end: DateArg = None,
         limit: LimitArg = 20,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 100,
     ) -> dict[str, Any]:
-        """取公告、定期报告、业绩事件、分红历史或契约套利事件。
+        """Fetch announcements, periodic reports, earnings events, dividend history, or contractual arbitrage events.
 
-        示例：kind='notice', symbol='600519', window='3m'（近三个月公告）；
-        kind='filing'（定期报告清单；美股 ticker 自动路由 intl.query_filings，
-        返回 SEC 申报清单+原文 url；A 股走 filings.list）；
-        kind='dividend', symbol='600519'（分红历史）。
-        公告 PDF 正文结构化请用 wmshare_pdf。
-        单票区间回看才是本工具；全市场公告流用 wmshare_notice(action='recent'/'on_date')，勿逐票循环。"""
+        Examples: kind='notice', symbol='600519', window='3m' (last three months of announcements);
+        kind='filing' (periodic report list; US tickers route to intl.query_filings automatically,
+        returning the SEC filing list plus source URLs; A-shares use filings.list);
+        kind='dividend', symbol='600519' (dividend history).
+        For structured PDF text use wmshare_pdf.
+        Use this tool for single-symbol interval lookback; for whole-market announcement streams use wmshare_notice(action='recent'/'on_date') and avoid per-symbol loops."""
         return tools.disclosures(rt, kind, symbol=symbol, market=market,
                                  window=window, keyword=keyword, begin=begin,
                                  end=end, limit=limit, output=output,
@@ -365,33 +368,32 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_statement(
-        action: Annotated[StatementAction, Field(description="报表动作")],
-        symbol: Annotated[str | None, Field(description="标的代码；所有 action 都需要")] = None,
+        action: Annotated[StatementAction, Field(description="Statement action")],
+        symbol: Annotated[str | None, Field(description="Symbol code; required by every action")] = None,
         market: MarketArg = None,
-        years: Annotated[int, Field(ge=1, le=10, description="报表期数")] = 5,
-        code: Annotated[str | None, Field(description="notes 必需：附注科目目录代码或中文名（如 MFNS/货币资金）；ops 必需：经营域域名（如 ops.reserves/ops.production_sales）")] = None,
-        period: Annotated[str | None, Field(description="notes/policies 报告期 YYYY-MM-DD；缺省取最新期/最新年报")] = None,
-        hist_years: Annotated[int | None, Field(ge=0, le=30, description="policies 历史卡截取最近 N 期，0=全期")] = 0,
-        with_quote: Annotated[bool, Field(description="policies 当期卡是否含 quote 政策原文（False 省 EC）")] = True,
+        years: Annotated[int, Field(ge=1, le=10, description="Number of reporting periods")] = 5,
+        code: Annotated[str | None, Field(description="Required for notes: note line-item catalog code or Chinese name (e.g. MFNS/货币资金); required for ops: operations domain name (e.g. ops.reserves/ops.production_sales)")] = None,
+        period: Annotated[str | None, Field(description="Reporting period YYYY-MM-DD for notes/policies; defaults to the latest period/latest annual report")] = None,
+        hist_years: Annotated[int | None, Field(ge=0, le=30, description="For policies, number of recent periods of historical cards; 0=all periods")] = 0,
+        with_quote: Annotated[bool, Field(description="For policies, whether the current-period card includes verbatim policy quotes (False saves EC)")] = True,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取三大报表（cn/hk/us 宽表）、审计意见，或财报深研提取库视图
-        （仅 A 股）：notes 附注明细 / notes_index 附注覆盖角标 / policies
-        会计政策卡（当期含 quote 原文 + hist 全期历史卡）/ ops 经营域二维
-        表卡（年报产销/产能/储量/采购/客户等，code=域名、period=逗号分隔
-        年份可选如 '2024,2023'）。
+        """Fetch the three financial statements (cn/hk/us wide tables), audit opinions, or deep-report extracted library views
+        (A-shares only): notes line-item details / notes_index note coverage index / policies
+        accounting-policy cards (current period with verbatim quote + historical cards) / ops operations domain 2D
+        table cards (annual production/sales/capacity/reserves/purchases/customers, etc.; code=domain name, period=comma-separated
+        years such as '2024,2023').
 
-        示例：action='notes', symbol='600519', code='货币资金'（该科目最新
-        期附注）；action='policies', symbol='600519', hist_years=3（最近 3
-        期政策卡 diff 底稿）；action='ops', symbol='600497',
-        code='ops.reserves'（资源储量二维表卡）。
+        Examples: action='notes', symbol='600519', code='货币资金' (latest-period note for that line item);
+        action='policies', symbol='600519', hist_years=3 (policy-card diff working paper for the last 3 periods);
+        action='ops', symbol='600497', code='ops.reserves' (resource-reserve 2D table card).
 
-        EC 档位（2026-11-26 test-api 实测）：notes 显式期 ≈1.4 万 / 缺省期
-        ≈68 万（先跑全量角标解析，例行查询请显式传 period）；notes_index
-        ≈97 万（勿循环调用）；policies ≈3.8 万~7.3 万；ops 单卡
-        ≈7.2k~8.4k（2026-12-05 实测）。
-        单票接口：多票报表暂无批量工具，勿逐票循环（尤其 notes_index 冷调）。
+        EC tiers (measured 2026-11-26 on test-api): notes with explicit period ≈14k / default period
+        ≈680k (runs a full coverage-index parse first; pass period explicitly for routine queries); notes_index
+        ≈970k (do not call in a loop); policies ≈38k–73k; single ops card
+        ≈7.2k–8.4k (measured 2026-12-05).
+        Single-symbol surface: no batch tool for multi-symbol statements; do not loop per symbol (especially cold notes_index).
         """
         return tools.statement(rt, action, symbol=symbol, market=market,
                                years=years, code=code, period=period,
@@ -401,30 +403,30 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_segments(
-        action: Annotated[SegmentAction, Field(description="经营分部动作")],
-        symbol: Annotated[str | None, Field(description="标的代码；所有 action 都需要")] = None,
+        action: Annotated[SegmentAction, Field(description="Segment action")],
+        symbol: Annotated[str | None, Field(description="Symbol code; required by every action")] = None,
         market: MarketArg = None,
         source: Annotated[
             Literal["clean", "raw"],
-            Field(description="分部数据源：clean 规范视图或 raw 原始视图"),
+            Field(description="Segment data source: clean normalized view or raw view"),
         ] = "clean",
         limit: LimitArg = 20,
         dimension: Annotated[
             Literal["business", "products", "region"],
-            Field(description="history 专属：business 业务线 / products 分产品 / region 分地区"),
+            Field(description="history only: business lines / products / region"),
         ] = "business",
-        n: Annotated[int, Field(description="history 专属：最近 N 期（1–28，缺省 11；years 显式时忽略）")] = 11,
-        years: Annotated[list[int] | None, Field(description="history 专属：显式年份列表，给定时忽略 n")] = None,
+        n: Annotated[int, Field(description="history only: number of most recent periods (1–28, default 11; ignored when years is given)")] = 11,
+        years: Annotated[list[int] | None, Field(description="history only: explicit year list; when given, n is ignored")] = None,
         sampling: Annotated[
             Literal["annual", "quarter"],
-            Field(description="history 专属：annual 仅年报 Q4 / quarter 全部采样点"),
+            Field(description="history only: annual = annual reports (Q4) only / quarter = all sampling points"),
         ] = "annual",
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取经营分部的覆盖度、可用报告期、四维快照或多期序列。
+        """Fetch segment coverage, available reporting periods, four-dimension snapshot, or multi-period series.
 
-        多票批量走 wmshare_batch(function='segments.snapshot', symbols=[...])；勿逐票循环本工具。"""
+        For multiple symbols use wmshare_batch(function='segments.snapshot', symbols=[...]); do not loop this tool per symbol."""
         return tools.segments(rt, action, symbol=symbol, market=market,
                               source=source, limit=limit, dimension=dimension,
                               n=n, years=years, sampling=sampling,
@@ -433,25 +435,25 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_dividend(
-        action: Annotated[DividendAction, Field(description="分红动作")],
-        symbol: Annotated[str | None, Field(description="标的代码；所有 action 都需要")] = None,
+        action: Annotated[DividendAction, Field(description="Dividend action")],
+        symbol: Annotated[str | None, Field(description="Symbol code; required by every action")] = None,
         market: MarketArg = None,
-        limit: Annotated[int | None, Field(ge=1, le=1000, description="history 返回条数")] = None,
+        limit: Annotated[int | None, Field(ge=1, le=1000, description="Number of rows returned by history")] = None,
         begin: DateArg = None,
         end: DateArg = None,
-        window: Annotated[str, Field(description="window_stats 窗口，如 3y/5y")] = "3y",
-        min_yield: Annotated[float | None, Field(description="最低股息率，小数；0.03=3%")] = None,
-        payout_min: Annotated[float | None, Field(description="派息率下限，小数")] = None,
-        payout_max: Annotated[float | None, Field(description="派息率上限，小数")] = None,
-        min_pct: Annotated[float | None, Field(description="低估高分红的估值分位门槛，小数")] = None,
+        window: Annotated[str, Field(description="window_stats window, e.g. 3y/5y")] = "3y",
+        min_yield: Annotated[float | None, Field(description="Minimum dividend yield, decimal; 0.03=3%")] = None,
+        payout_min: Annotated[float | None, Field(description="Minimum payout ratio, decimal")] = None,
+        payout_max: Annotated[float | None, Field(description="Maximum payout ratio, decimal")] = None,
+        min_pct: Annotated[float | None, Field(description="Valuation-percentile threshold for undervalued high-yield screen, decimal")] = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取分红历史、DPS、TTM 指标、窗口统计和质量筛选；率值均为小数。
+        """Fetch dividend history, DPS, TTM metrics, window statistics, and quality screens; all rates are decimals.
 
-        示例：action='yield_ttm', symbol='600519'（TTM 股息率 0.0396=3.96%）；
-        action='screen_quality', symbol='600519'（单票质量筛选）。
-        全市场收息排行/单票诊断请用 wmshare_income。"""
+        Examples: action='yield_ttm', symbol='600519' (TTM dividend yield 0.0396=3.96%);
+        action='screen_quality', symbol='600519' (single-stock quality screen).
+        For whole-market income rankings/single-stock diagnostics use wmshare_income."""
         return tools.dividend(rt, action, symbol=symbol, market=market,
                               limit=limit, begin=begin, end=end, window=window,
                               min_yield=min_yield, payout_min=payout_min,
@@ -461,23 +463,23 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_income(
-        action: Annotated[IncomeAction, Field(description="rating=全市场排行 / diagnose=批量诊断 / calendar=分红日历 / decomp=N 年持有收益拆解")],
-        symbols: Annotated[list[str] | None, Field(description="diagnose/decomp 需要的标的列表（decomp ≤10 只）")] = None,
-        top_n: Annotated[int, Field(ge=1, le=200, description="rating 排行条数")] = 20,
-        grade: Annotated[str | None, Field(description="rating 评级过滤（如 strong）")] = None,
-        industry: Annotated[str | None, Field(description="rating 行业过滤")] = None,
-        min_yield: Annotated[float | None, Field(description="rating 最低股息率，小数；0.04=4%")] = None,
+        action: Annotated[IncomeAction, Field(description="rating=whole-market ranking / diagnose=batch diagnostics / calendar=dividend calendar / decomp=N-year holding-return decomposition")],
+        symbols: Annotated[list[str] | None, Field(description="Symbol list required by diagnose/decomp (decomp ≤10 symbols)")] = None,
+        top_n: Annotated[int, Field(ge=1, le=200, description="Number of ranking rows for rating")] = 20,
+        grade: Annotated[str | None, Field(description="Rating filter for rating (e.g. strong)")] = None,
+        industry: Annotated[str | None, Field(description="Industry filter for rating")] = None,
+        min_yield: Annotated[float | None, Field(description="Minimum dividend yield for rating, decimal; 0.04=4%")] = None,
         begin: DateArg = None,
         end: DateArg = None,
-        years: Annotated[int, Field(ge=1, le=10, description="decomp 持有年数（口径 3/5/10）")] = 10,
-        include_history: Annotated[bool, Field(description="diagnose deep 档：带分红史与方案（+18k EC/票）")] = False,
+        years: Annotated[int, Field(ge=1, le=10, description="Holding years for decomp (3/5/10)")] = 10,
+        include_history: Annotated[bool, Field(description="diagnose deep mode: include dividend history and plans (+18k EC/symbol)")] = False,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """收息闭环（仅 A 股）：全市场排行、批量诊断、分红日历、N 年持有收益拆解。
+        """Income loop (A-shares only): whole-market ranking, batch diagnostics, dividend calendar, N-year holding-return decomposition.
 
-        rating ≈15k~70k EC 且榜单由 cron 物化（16:50/19:40）——冷缓存返回
-        ok=false 时如实转述稍后重试，勿现场重算全市场评分。
+        rating costs ≈15k–70k EC and the ranking is materialized by cron (16:50/19:40)—when a cold cache returns
+        ok=false, relay that the caller should retry later and do not recompute whole-market scores on the fly.
         """
         return tools.income(rt, action, symbols=symbols, top_n=top_n,
                             grade=grade, industry=industry, min_yield=min_yield,
@@ -488,42 +490,42 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_estimates(
-        action: Annotated[EstimateAction, Field(description="盈利预测/评级/研报/披露日动作")],
-        symbol: Annotated[str | None, Field(description="标的代码；所有 action 都需要")] = None,
+        action: Annotated[EstimateAction, Field(description="Earnings forecast/rating/research report/disclosure-date action")],
+        symbol: Annotated[str | None, Field(description="Symbol code; required by every action")] = None,
         market: MarketArg = None,
         limit: LimitArg = 8,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取机构盈利预测、预测明细、评级、研报和财报披露日程。
+        """Fetch institutional earnings forecasts, forecast details, ratings, research reports, and disclosure schedules.
 
-        示例：action='forecast', symbol='600519'（逐年 EPS/PE）；
-        action='next_disclosure', symbol='600519'（下次披露日）；
-        action='yjkb_latest'（最新业绩快报）。
-        仅 A 股（无目标价字段）；港股一致预期/分券商预测走 wmshare_intl(query_profit_forecast*)；
-        美股无卖方一致预期/评级/目标价源。
-        多票批量走 wmshare_batch(function='estimates.query_forecast', symbols=[...])；勿逐票循环本工具。"""
+        Examples: action='forecast', symbol='600519' (annual EPS/PE);
+        action='next_disclosure', symbol='600519' (next disclosure date);
+        action='yjkb_latest' (latest earnings flash).
+        A-shares only (no target-price fields); for HK consensus/analyst forecasts use wmshare_intl(query_profit_forecast*);
+        US has no sell-side consensus/rating/target-price source.
+        For multiple symbols use wmshare_batch(function='estimates.query_forecast', symbols=[...]); do not loop this tool per symbol."""
         return tools.estimates(rt, action, symbol=symbol, market=market,
                                limit=limit, output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_corporate(
-        action: Annotated[CorporateAction, Field(description="公司治理/股权/质押/增减持动作")],
-        symbol: Annotated[str | None, Field(description="标的代码；全市场质押汇总 actions 可空")] = None,
+        action: Annotated[CorporateAction, Field(description="Corporate governance/equity/pledge/holdings-change action")],
+        symbol: Annotated[str | None, Field(description="Symbol code; optional for whole-market pledge-summary actions")] = None,
         market: MarketArg = None,
         limit: LimitArg = 20,
-        annual: Annotated[int | None, Field(description="*_at 查询的年报年度，如 2024")] = None,
-        sampling: Annotated[str | None, Field(description="*_at 查询的报告期采样，如 Q4")] = None,
+        annual: Annotated[int | None, Field(description="Annual report year for *_at queries, e.g. 2024")] = None,
+        sampling: Annotated[str | None, Field(description="Reporting-period sampling for *_at queries, e.g. Q4")] = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取股东、股本、增减持、质押、回购、高管、担保、诉讼、违规和机构持仓。
+        """Fetch shareholders, share capital, holdings changes, pledges, buybacks, executives, guarantees, litigation, violations, and institutional holdings.
 
-        示例：action='query_holder10', symbol='600519'（十大股东）；
-        action='query_pledge_summary', symbol='600519'（质押汇总）；
-        action='query_release', symbol='600519'（解禁排期）。
-        单票 action 的多票批量走 wmshare_batch(function='equity.<action 名>', symbols=[...])；勿逐票循环本工具。"""
+        Examples: action='query_holder10', symbol='600519' (top 10 shareholders);
+        action='query_pledge_summary', symbol='600519' (pledge summary);
+        action='query_release', symbol='600519' (lockup release schedule).
+        For multiple symbols on single-symbol actions use wmshare_batch(function='equity.<action>', symbols=[...]); do not loop this tool per symbol."""
         return tools.corporate(rt, action, symbol=symbol, market=market,
                                limit=limit, annual=annual, sampling=sampling,
                                output=output, max_rows=max_rows)
@@ -533,61 +535,61 @@ def build_server(
     def wmshare_market(
         domain: Annotated[
             MarketDomain,
-            Field(description="市场数据域：分钟/资金流/两融/转债/指数/估值/证券全集"),
+            Field(description="Market data domain: minute bars/money flow/margin/convertible bonds/index/valuation/securities universe"),
         ],
         action: Annotated[
             MarketAction,
-            Field(description=f"合法组合（domain→action|action）：{MARKET_ACTIONS_TEXT}"),
+            Field(description=f"Valid combinations (domain→action|action): {MARKET_ACTIONS_TEXT}"),
         ],
-        symbol: Annotated[str | None, Field(description="标的代码；全集/转债全市场/指数 keys 可空")] = None,
+        symbol: Annotated[str | None, Field(description="Symbol code; optional for universe/whole-market convertible bonds/index keys")] = None,
         market: MarketArg = None,
-        key: Annotated[str | None, Field(description="指数键；members/weights/valuation 需要")] = None,
-        n: Annotated[int | None, Field(ge=1, le=10000, description="历史窗口条数")] = None,
+        key: Annotated[str | None, Field(description="Index key; required by members/weights/valuation")] = None,
+        n: Annotated[int | None, Field(ge=1, le=10000, description="Number of rows in the historical window")] = None,
         begin: DateArg = None,
         end: DateArg = None,
-        points: Annotated[int | None, Field(ge=1, le=1000, description="指数估值时序采样点数")] = None,
-        sort_by: Annotated[str | None, Field(description="指数成分排序字段")] = None,
-        top_n: Annotated[int | None, Field(ge=1, le=200, description="指数成员/权重返回条数")] = None,
+        points: Annotated[int | None, Field(ge=1, le=1000, description="Number of sampling points for index valuation history")] = None,
+        sort_by: Annotated[str | None, Field(description="Sort field for index constituents")] = None,
+        top_n: Annotated[int | None, Field(ge=1, le=200, description="Number of index members/weights rows to return")] = None,
         metric: Annotated[
             Literal["pe", "pb", "ps", "pr"],
-            Field(description="估值历史指标；金融/亏损股建议 pb"),
+            Field(description="Valuation-history metric; pb is recommended for financial/loss-making stocks"),
         ] = "pe",
-        window: Annotated[str, Field(description="估值历史窗口，最大 3y")] = "3y",
-        level: Annotated[int | None, Field(ge=1, le=3, description="行业目录层级")] = None,
-        trig: Annotated[float | None, Field(description="可转债强赎触发价，元")] = None,
+        window: Annotated[str, Field(description="Valuation-history window, up to 3y")] = "3y",
+        level: Annotated[int | None, Field(ge=1, le=3, description="Industry catalog level")] = None,
+        trig: Annotated[float | None, Field(description="Convertible-bond forced-redemption trigger price, in yuan")] = None,
         src: Annotated[
             str | None,
-            Field(description="板块资金流来源 ths_concept/ths_industry/dc（domain='board'）"),
+            Field(description="Board money-flow source: ths_concept/ths_industry/dc (domain='board')"),
         ] = None,
         date: Annotated[
             str | None,
             Field(
-                description="日期 YYYY-MM-DD；domain='kline' 且 action='min_bars' "
-                "时为交易日（缺省=最新已 seal 交易日）"
+                description="Date YYYY-MM-DD; for domain='kline' and action='min_bars' "
+                "this is the trading day (default: latest sealed trading day)"
             ),
         ] = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取 1 分钟分时、历史分钟分时（seal 档）、资金流、两融、可转债、指数、
-        估值历史、证券全集与板块资金流。
+        """Fetch 1-minute intraday bars, historical minute bars (sealed tier), money flow, margin, convertible bonds, index data,
+        valuation history, the securities universe, and board money flow.
 
-        kline/minute 与 kline/min_bars 三市场同入口（cn/hk/us；码制 A股 6 位 /
-        港股 5 位补零 / 美股 ticker；ETF 与股票同一 seal 链路、从上线日起累积；
-        2026-12-08 起三市场 seal 档带采样 OHLC，最近 5 日缺 OHLC 按需回补；
-        live/bars_live 仍仅股票）。kline/minute 单票单次实测 ≈6.4 万 EC
-        （241 桶逐行构造），批量/全市场勿用；历史档用 min_bars（≈123 EC/次，
-        滚动保留近期交易日）。
+        kline/minute and kline/min_bars share one entry point across all three markets (cn/hk/us; symbol formats: A-shares 6 digits /
+        HK 5 digits zero-padded / US ticker; ETFs and stocks share the same sealed pipeline and accumulate from launch;
+        since 2026-12-08 the three-market sealed tier includes sampled OHLC, backfilled on demand for the most recent 5 days;
+        live/bars_live remain stocks-only). kline/minute measured ≈64k EC per single-symbol call
+        (241 buckets constructed row by row)—do not use it for batch/whole-market; use min_bars for historical data (≈123 EC/call,
+        rolling retention of recent trading days).
 
-        示例：domain='index', action='trend', key='index.hs300'（PE/PB 历史分位）；
-        domain='board', action='moneyflow_last', src='ths_concept'（概念板块资金流）；
-        domain='moneyflow', action='bars', symbol='600519', n=20（主力资金流）；
+        Examples: domain='index', action='trend', key='index.hs300' (PE/PB historical percentiles);
+        domain='board', action='moneyflow_last', src='ths_concept' (concept board money flow);
+        domain='moneyflow', action='bars', symbol='600519', n=20 (main-fund money flow);
         domain='kline', action='min_bars', symbol='600519', date='2026-12-01'
-        （历史分钟分时、CN 241 桶、量额累计、≈123 EC/次）；
+        (historical minute bars, CN 241 buckets, cumulative volume/amount, ≈123 EC/call);
         domain='kline', action='min_bars', symbol='510300', date='2026-12-02'
-        （ETF 同入口，ETF 档从上线日起累积）；
+        (same entry for ETFs; ETF tier accumulates from launch);
         domain='kline', action='min_bars', symbol='00700' / 'AAPL'
-        （港股 5 位补零 / 美股 ticker，2026-12 三市场）。"""
+        (HK 5-digit zero-padded / US ticker, three markets as of 2026-12)."""
         return tools.market(rt, domain, action, symbol=symbol, market=market,
                             key=key, n=n, begin=begin, end=end, points=points,
                             sort_by=sort_by, top_n=top_n, metric=metric,
@@ -598,22 +600,22 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_valuation(
-        action: Annotated[ValuationAction, Field(description="hist_stats=历史分位统计 / daily_basic=单票基础指标 / daily_basic_multi=多票 / daily_basic_coverage=覆盖面")],
-        symbol: Annotated[str | None, Field(description="标的代码；daily_basic_multi 用 symbols")] = None,
-        symbols: Annotated[list[str] | None, Field(description="daily_basic_multi 需要的标的列表")] = None,
-        metric: Annotated[ValuationMetric, Field(description="hist_stats 指标；金融/亏损股建议 pb")] = "pe",
-        window: Annotated[str, Field(description="hist_stats 窗口 3y/5y/10y（未知窗口显式报错）")] = "3y",
+        action: Annotated[ValuationAction, Field(description="hist_stats=historical percentile stats / daily_basic=single-symbol basic metrics / daily_basic_multi=multi-symbol / daily_basic_coverage=coverage")],
+        symbol: Annotated[str | None, Field(description="Symbol code; daily_basic_multi uses symbols")] = None,
+        symbols: Annotated[list[str] | None, Field(description="Symbol list required by daily_basic_multi")] = None,
+        metric: Annotated[ValuationMetric, Field(description="hist_stats metric; pb is recommended for financial/loss-making stocks")] = "pe",
+        window: Annotated[str, Field(description="hist_stats window 3y/5y/10y (unknown windows raise an explicit error)")] = "3y",
         begin: DateArg = None,
         end: DateArg = None,
-        fields: Annotated[str | None, Field(description="daily_basic 列投影，逗号分隔")] = None,
+        fields: Annotated[str | None, Field(description="daily_basic column projection, comma-separated")] = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """估值历史统计与基础指标（仅 A 股）：PE/PB/PS/PR 的均值/中位/分位与多日多票面板。
+        """Valuation history statistics and basic metrics (A-shares only): PE/PB/PS/PR mean/median/percentile and multi-day multi-symbol panels.
 
-        示例：action='hist_stats', symbol='600519', metric='pe', window='5y'；
-        action='daily_basic_multi', symbols=['600519','000001'], begin=..., end=...。
-        指数/行业的估值分位走 wmshare_market(domain='index', action='trend')。
+        Examples: action='hist_stats', symbol='600519', metric='pe', window='5y';
+        action='daily_basic_multi', symbols=['600519','000001'], begin=..., end=....
+        For index/industry valuation percentiles use wmshare_market(domain='index', action='trend').
         """
         return tools.valuation(rt, action, symbol=symbol, symbols=symbols,
                                metric=metric, window=window, begin=begin,
@@ -623,22 +625,22 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_etf(
-        action: Annotated[EtfAction, Field(description="card=一页档案 / nav=净值 / share=份额 / div=分红 / portfolio=持仓 / profile=产品档案 / premium=折溢价 / asset=资产配置 / rank=榜单指标")],
-        symbol: Annotated[str, Field(description="ETF 场内代码，如 510300.SH 或裸码")],
+        action: Annotated[EtfAction, Field(description="card=one-page profile / nav=NAV / share=shares / div=dividends / portfolio=holdings / profile=product profile / premium=premium-discount / asset=asset allocation / rank=ranking metrics")],
+        symbol: Annotated[str, Field(description="ETF exchange code, e.g. 510300.SH or the bare code")],
         mode: Annotated[
             Literal["latest", "series"],
-            Field(description="latest=当前值；series=时序（card/nav/share/premium 支持）"),
+            Field(description="latest=current value; series=time series (supported by card/nav/share/premium)"),
         ] = "latest",
-        limit: Annotated[int | None, Field(ge=1, le=200, description="rank 返回条数")] = None,
+        limit: Annotated[int | None, Field(ge=1, le=200, description="Number of rows returned by rank")] = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """ETF 九视图（仅 A 股场内）：档案/净值/份额/分红/持仓/折溢价/资产配置/榜单一次取齐。
+        """ETF nine views (A-share exchange-traded only): profile/NAV/shares/dividends/holdings/premium-discount/asset allocation/rankings in one place.
 
-        示例：action='card', symbol='510300'（九路数据合一页）；
-        action='premium', symbol='510300', mode='series'（折溢价时序）；
-        action='portfolio', symbol='510300'（最新季前十大持仓）。
-        单票视图：暂无批量工具，多票勿大量逐票循环。
+        Examples: action='card', symbol='510300' (nine datasets in one page);
+        action='premium', symbol='510300', mode='series' (premium-discount time series);
+        action='portfolio', symbol='510300' (top 10 holdings of the latest quarter).
+        Single-symbol view: no batch tool yet; avoid heavy per-symbol loops for many ETFs.
         """
         return tools.etf(rt, action, symbol=symbol, mode=mode, limit=limit,
                          output=output, max_rows=max_rows)
@@ -646,22 +648,22 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_backtest(
-        symbol: Annotated[str, Field(description="标的代码（仅 A 股）")],
-        rule: Annotated[BacktestRule, Field(description="ma_cross=均线金叉/死叉；pe/pb/ps/pr=估值阈值")] = "ma_cross",
-        fast: Annotated[int | None, Field(ge=2, le=250, description="ma_cross 快线周期")] = None,
-        slow: Annotated[int | None, Field(ge=2, le=250, description="ma_cross 慢线周期")] = None,
-        buy: Annotated[float | None, Field(description="估值规则买入阈值（pe/pb 为倍数）")] = None,
-        sell: Annotated[float | None, Field(description="估值规则卖出阈值")] = None,
+        symbol: Annotated[str, Field(description="Symbol code (A-shares only)")],
+        rule: Annotated[BacktestRule, Field(description="ma_cross=MA golden/death cross; pe/pb/ps/pr=valuation thresholds")] = "ma_cross",
+        fast: Annotated[int | None, Field(ge=2, le=250, description="Fast moving-average period for ma_cross")] = None,
+        slow: Annotated[int | None, Field(ge=2, le=250, description="Slow moving-average period for ma_cross")] = None,
+        buy: Annotated[float | None, Field(description="Valuation buy threshold (pe/pb are multiples)")] = None,
+        sell: Annotated[float | None, Field(description="Valuation sell threshold")] = None,
         begin: DateArg = None,
         end: DateArg = None,
-        adj: Annotated[str | None, Field(description="复权 qfq/hfq；缺省 qfq")] = None,
+        adj: Annotated[str | None, Field(description="Price adjustment qfq/hfq; defaults to qfq")] = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 100,
     ) -> dict[str, Any]:
-        """单股买卖点回测（仅 A 股）：成交明细 + 净值/回撤/胜率，固定口径次日开盘、T+1、整手。
+        """Single-stock signal backtest (A-shares only): trade log + NAV/drawdown/win rate, fixed conventions: next-open fills, T+1, whole lots.
 
-        固定参数不可调：初始资金 100 万、佣金/印花固定、100 股整手。
-        全历史估值回测可达 ~40 万 EC——先用 wmshare_call(mode='cost') 预估再跑。
+        Fixed, non-configurable parameters: initial capital 1,000,000, fixed commission/stamp duty, 100-share lots.
+        Full-history valuation backtests can cost ~400k EC—estimate first with wmshare_call(mode='cost') before running.
         """
         return tools.backtest(rt, symbol, rule=rule, fast=fast, slow=slow,
                               buy=buy, sell=sell, begin=begin, end=end,
@@ -670,19 +672,19 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_macro(
-        action: Annotated[MacroAction, Field(description="query=近 n 期时序 / asof=最新一期值 / sampling=采样频率 / reserve=储备项清单 / reserve_history=储备时序（code 传 forex 或 gold） / us_topics=美宏观主题树 / us_search=美宏观序列检索（code 传关键词）/ us_series=美宏观序列点（code 传序列 id 如 GDP）")],
-        code: Annotated[str, Field(description="宏观指标码，如 $CPI/$GDP/$M2；先 wmshare_search 查码。us_* 系列传美宏观序列 id 或关键词（如 GDP/DGS10/通胀）")],
-        n: Annotated[int, Field(ge=1, le=100, description="query 返回期数")] = 6,
+        action: Annotated[MacroAction, Field(description="query=latest n-period series / asof=latest period value / sampling=sampling frequency / reserve=reserve-item list / reserve_history=reserve series (code=forex or gold) / us_topics=US macro topic tree / us_search=US macro series search (code=keyword) / us_series=US macro series points (code=series id such as GDP)")],
+        code: Annotated[str, Field(description="Macro indicator code, e.g. $CPI/$GDP/$M2; search for codes with wmshare_search first. For us_* actions pass the US macro series id or keyword (e.g. GDP/DGS10/inflation)")],
+        n: Annotated[int, Field(ge=1, le=100, description="Number of periods returned by query")] = 6,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """宏观指标时序/最新值/采样频率（上游原值口径：价格指数=点、流量存量=元、收益率=小数）。
+        """Macro indicator series/latest value/sampling frequency (upstream native units: price index=points, flows/stocks=yuan, yields=decimals).
 
-        示例：action='query', code='$CPI', n=6（近 6 个月 CPI）；
-        action='asof', code='$GDP'（最新一期 GDP）；action='sampling', code='$CPI'；
-        action='reserve', code='forex'（储备项清单，含 sdr 不可用标注）；
-        action='reserve_history', code='forex', n=12（近 12 个月储备时序）。
-        储备值单位：美元数值（外汇≈3.4e12、黄金≈3.1e11），非亿元/非亿美元。
+        Examples: action='query', code='$CPI', n=6 (last 6 months of CPI);
+        action='asof', code='$GDP' (latest GDP); action='sampling', code='$CPI';
+        action='reserve', code='forex' (reserve-item list, with the sdr unavailable flag);
+        action='reserve_history', code='forex', n=12 (last 12 months of reserves).
+        Reserve values are in USD numbers (forex≈3.4e12, gold≈3.1e11), not 100M yuan or 100M USD.
         """
         return tools.macro(rt, action, code=code, n=n, output=output,
                            max_rows=max_rows)
@@ -690,22 +692,22 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_fx(
-        action: Annotated[FxAction, Field(description="rate=最新汇率 / history=日线 / bars=区间日线 / list=在库币种")],
-        ccy: Annotated[str, Field(description="币种 ISO 代码，如 USD/EUR/JPY/HKD；list 时可留空")] = "USD",
-        n: Annotated[int, Field(ge=1, le=500, description="history 返回根数")] = 30,
-        begin: Annotated[str | None, Field(description="bars 起始日 YYYY-MM-DD")] = None,
-        end: Annotated[str | None, Field(description="bars 结束日 YYYY-MM-DD")] = None,
+        action: Annotated[FxAction, Field(description="rate=latest exchange rate / history=daily series / bars=date-range daily series / list=available currencies")],
+        ccy: Annotated[str, Field(description="ISO currency code, e.g. USD/EUR/JPY/HKD; optional for list")] = "USD",
+        n: Annotated[int, Field(ge=1, le=500, description="Number of rows returned by history")] = 30,
+        begin: Annotated[str | None, Field(description="Start date for bars, YYYY-MM-DD")] = None,
+        end: Annotated[str | None, Field(description="End date for bars, YYYY-MM-DD")] = None,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """人民币外汇汇率（央行中间价 + 中行牌价，日频；每 1 单位外币折人民币）。
+        """CNY FX rates (PBOC central parity + Bank of China quotes, daily; CNY per 1 unit of foreign currency).
 
-        middle/buy 均为「每 1 单位外币折人民币」（USD≈7.1、JPY≈0.042、HKD≈0.86）；
-        上游原始中间价是每 100 外币口径（美元≈710），SDK 已统一 /100 归一。
-        middle=央行中间价（缺失前向填充、连续）；buy=中行汇买价（仅发布日写入、可能有缺口）。
+        middle/buy are both CNY per 1 unit of foreign currency (USD≈7.1, JPY≈0.042, HKD≈0.86);
+        the upstream raw central parity is per 100 units (USD≈710), which the SDK normalizes by /100.
+        middle=PBOC central parity (forward-filled across missing days, continuous); buy=Bank of China buying rate (written only on publication days, may have gaps).
 
-        示例：action='rate', ccy='USD'（最新美元中间价）；
-        action='history', ccy='USD', n=30（近 30 个交易日）；action='list'（在库币种）。
+        Examples: action='rate', ccy='USD' (latest USD central parity);
+        action='history', ccy='USD', n=30 (last 30 trading days); action='list' (available currencies).
         """
         return tools.fx(rt, action, ccy=ccy, n=n, begin=begin, end=end,
                         output=output, max_rows=max_rows)
@@ -713,18 +715,18 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_toplist(
-        action: Annotated[ToplistAction, Field(description="by_date=按交易日全榜 / by_symbol=按标的上榜历史")],
-        symbol: Annotated[str | None, Field(description="by_symbol 需要的标的代码")] = None,
-        trade_date: Annotated[str | None, Field(description="by_date 需要的交易日 YYYY-MM-DD")] = None,
-        limit: Annotated[int, Field(ge=1, le=200, description="返回条数")] = 100,
+        action: Annotated[ToplistAction, Field(description="by_date=full list for a trading day / by_symbol=listing history for a symbol")],
+        symbol: Annotated[str | None, Field(description="Symbol code required by by_symbol")] = None,
+        trade_date: Annotated[str | None, Field(description="Trading day YYYY-MM-DD required by by_date")] = None,
+        limit: Annotated[int, Field(ge=1, le=200, description="Number of rows to return")] = 100,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """龙虎榜（仅 A 股）：按交易日取全榜或按标的取上榜历史。
+        """Dragon-tiger list (A-shares only): full list for a trading day or listing history for a symbol.
 
-        成本实测：冷查 ≈12,837 EC、热查 ≈154 EC——用近期交易日更省。
-        示例：action='by_date', trade_date='2026-11-20'；
-        action='by_symbol', symbol='600519'。
+        Measured cost: cold ≈12,837 EC, warm ≈154 EC—recent trading days are cheaper.
+        Examples: action='by_date', trade_date='2026-11-20';
+        action='by_symbol', symbol='600519'.
         """
         return tools.toplist(rt, action, symbol=symbol, trade_date=trade_date,
                              limit=limit, output=output, max_rows=max_rows)
@@ -732,37 +734,37 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_futures(
-        action: Annotated[FuturesAction, Field(description="get=合约字段取值 / mapping=主力连续映射 / snapshot=合约快照 / bars=主力连续历史K线 / receipts=交易所仓单快照（按月） / holding=每日持仓排名（按合约） / settle=每日结算参数 / inventory=品种库存日序列 / inventory_latest=全品种最新库存截面 / inventory_varieties=库存品种目录 / contracts=期货合约主档 / daily=期货全合约日线")],
-        code: Annotated[str | None, Field(description="get/snapshot/bars/holding 需要的合约/连续代码（如 AL.SHF / RB.SHF / global.CL / A2701）；inventory_latest/inventory_varieties 时可填交易所过滤（如 SHFE）；contracts/daily 时为精确合约代码")] = None,
-        symbol: Annotated[str | None, Field(description="mapping 需要的品种代码，如 RB；contracts/daily 时为交易所过滤")] = None,
-        field: Annotated[str, Field(description="get 的字段（close/open/…）")] = "close",
-        freq: Annotated[str | None, Field(description="频率 d/w/m；snapshot/bars 缺省 d")] = None,
-        native: Annotated[bool, Field(description="get=true 保留上游原值口径")] = False,
-        n: Annotated[int | None, Field(description="bars 取最近 n 根（日频为交易日根数；默认 120；与 begin/end 二选一）；holding 时为行数上限（默认 200，上限 500）")] = None,
+        action: Annotated[FuturesAction, Field(description="get=contract field value / mapping=main continuous mapping / snapshot=contract snapshot / bars=main continuous K-line history / receipts=exchange warehouse receipt snapshot (monthly) / holding=daily open-interest ranking (by contract) / settle=daily settlement params / inventory=variety inventory daily series / inventory_latest=latest inventory snapshot for all varieties / inventory_varieties=inventory variety catalog / contracts=futures contract master / daily=futures daily bars for all contracts")],
+        code: Annotated[str | None, Field(description="Contract/continuous code required by get/snapshot/bars/holding (e.g. AL.SHF / RB.SHF / global.CL / A2701); for inventory_latest/inventory_varieties may be an exchange filter (e.g. SHFE); for contracts/daily the exact contract code")] = None,
+        symbol: Annotated[str | None, Field(description="Variety code required by mapping, e.g. RB; for contracts/daily an exchange filter")] = None,
+        field: Annotated[str, Field(description="Field for get (close/open/...)")] = "close",
+        freq: Annotated[str | None, Field(description="Frequency d/w/m; snapshot/bars default to d")] = None,
+        native: Annotated[bool, Field(description="For get, true preserves upstream native values")] = False,
+        n: Annotated[int | None, Field(description="For bars, number of most recent bars (trading-day count for daily; default 120; use either n or begin/end); for holding, row limit (default 200, max 500)")] = None,
         begin: DateArg = None,
         end: DateArg = None,
-        include_delisted: Annotated[bool, Field(description="contracts 时是否包含已退市合约（active_on 有值时忽略）")] = True,
-        offset: Annotated[int, Field(description="contracts 时跳过前 N 行，默认 0")] = 0,
+        include_delisted: Annotated[bool, Field(description="For contracts, whether to include delisted contracts (ignored when active_on is set)")] = True,
+        offset: Annotated[int, Field(description="For contracts, skip the first N rows; default 0")] = 0,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """期货主力数据（74 商品+8 金融）：合约字段、主力连续映射、合约快照、历史K线。
+        """Futures main-contract data (74 commodities + 8 financials): contract field values, main continuous mapping, contract snapshot, historical K-lines.
 
-        get/snapshot/bars 走 store 直读（交易日行、最新一根随上游日更；snapshot
-        输出含 date）。mapping 冷查实测 ≈21.4 万 EC、热查 ≈141 EC——先
-        wmshare_call(mode='cost') 预估；begin/end 需成对提供。bars 按行计费
-        （冷 ≈190+126 EC/行、同日复跑版本键缓存 ≈135 EC；行数硬顶 d 3000/w 600/m 300），
-        长区间建议 freq='m'；周/月线为上游周期 bar（不做二次聚合）。
+        get/snapshot/bars read the store directly (trading-day rows; the latest bar updates with the upstream daily refresh; snapshot
+        output includes date). mapping measured cold ≈214k EC, warm ≈141 EC—estimate first with
+        wmshare_call(mode='cost'); begin/end must be supplied as a pair. bars is billed per row
+        (cold ≈190+126 EC/row, same-day rerun cache hit by data-version key ≈135 EC; hard row caps d 3000/w 600/m 300);
+        for long ranges prefer freq='m'; weekly/monthly bars are upstream periodic bars (no re-aggregation).
 
-        holding=每日持仓排名（code=合约如 A2701，begin=交易日，n=行数上限；
-        按成交量降序）；settle=每日结算参数（code=合约代码或品种前缀如 CU，
-        begin=交易日）。inventory=品种库存日序列（symbol=品种码/连续码/中文名如
-        RB，n=行数，begin/end=日期）；inventory_latest=全品种最新库存截面（code
-        可填交易所过滤如 SHFE）；inventory_varieties=库存品种目录（79 品种）；
-        contracts=期货合约主档（code=contract_code、symbol=exchange、begin=active_on、
-        n=limit（默认 500，受 Client.max_limit 约束）；offset/include_delisted
-        见参数，10 年基线含已退市）；daily=期货全合约日线（code=contract_code、
-        symbol=exchange、begin=trade_date（单日）或与 end 成对区间、n=limit）。
+        holding=daily open-interest ranking (code=contract such as A2701, begin=trading day, n=row limit;
+        sorted by volume descending); settle=daily settlement params (code=contract code or variety prefix such as CU,
+        begin=trading day). inventory=variety inventory daily series (symbol=variety code/continuous code/Chinese name such as
+        RB, n=rows, begin/end=dates); inventory_latest=latest inventory snapshot for all varieties (code
+        may be an exchange filter such as SHFE); inventory_varieties=inventory variety catalog (79 varieties);
+        contracts=futures contract master (code=contract_code, symbol=exchange, begin=active_on,
+        n=limit (default 500, bounded by Client.max_limit); offset/include_delisted
+        as documented, 10-year baseline includes delisted); daily=futures daily bars for all contracts (code=contract_code,
+        symbol=exchange, begin=trade_date (single day) or paired with end as a range, n=limit).
         """
         return tools.futures(rt, action, code=code, symbol=symbol, field=field,
                              freq=freq, native=native, n=n, begin=begin, end=end,
@@ -772,25 +774,25 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_pdf(
-        action: Annotated[PdfAction, Field(description="search=检索公告文件 / read_markdown=正文结构化为 Markdown / status=解析状态")],
-        stock_code: Annotated[str | None, Field(description="search/read_markdown 的标的代码")] = None,
-        title: Annotated[str | None, Field(description="search 的标题关键词")] = None,
+        action: Annotated[PdfAction, Field(description="search=search announcement files / read_markdown=structure text as Markdown / status=parse status")],
+        stock_code: Annotated[str | None, Field(description="Symbol code for search/read_markdown")] = None,
+        title: Annotated[str | None, Field(description="Title keyword for search")] = None,
         begin: DateArg = None,
         end: DateArg = None,
-        kind: Annotated[str | None, Field(description="search 的公告类别过滤")] = None,
-        file_key: Annotated[str | None, Field(description="read_markdown/status 的文件键（search 结果里拿）")] = None,
-        source_url: Annotated[str | None, Field(description="read_markdown/status 的公告原文 URL")] = None,
-        period: Annotated[str | None, Field(description="read_markdown 的报告期，如 2025-12-31（配 stock_code 直取定期报告）")] = None,
-        limit: Annotated[int, Field(ge=1, le=100, description="search 返回条数")] = 20,
+        kind: Annotated[str | None, Field(description="Announcement category filter for search")] = None,
+        file_key: Annotated[str | None, Field(description="File key for read_markdown/status (from search results)")] = None,
+        source_url: Annotated[str | None, Field(description="Original announcement URL for read_markdown/status")] = None,
+        period: Annotated[str | None, Field(description="Reporting period for read_markdown, e.g. 2025-12-31 (with stock_code to fetch a periodic report directly)")] = None,
+        limit: Annotated[int, Field(ge=1, le=100, description="Number of rows returned by search")] = 20,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """公告 PDF 结构化（仅 A 股，wmshare 独有面）：检索→状态→正文 Markdown。
+        """Structured announcement PDFs (A-shares only, a wmshare-only surface): search -> status -> Markdown text.
 
-        示例：action='search', stock_code='600519'（该司可解析公告）；
+        Examples: action='search', stock_code='600519' (parseable announcements for that company);
         action='read_markdown', stock_code='600519', period='2025-12-31'
-        （年报正文结构化）；action='read_markdown', file_key=...。
-        报告正文结构化走这里，不要用 wmshare_notice 拿原文链接。
+        (structured annual-report text); action='read_markdown', file_key=....
+        Use this for structured report text, not wmshare_notice (which only returns source links).
         """
         return tools.pdf(rt, action, stock_code=stock_code, title=title,
                          begin=begin, end=end, kind=kind, file_key=file_key,
@@ -800,34 +802,34 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_intl(
-        action: Annotated[IntlAction, Field(description="港美股专项动作")],
-        symbol: Annotated[str, Field(description="港股或美股标的代码")],
+        action: Annotated[IntlAction, Field(description="HK/US-specific action")],
+        symbol: Annotated[str, Field(description="HK or US symbol code")],
         market: MarketArg = None,
         limit: LimitArg = 20,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取 CCASS、主要股东、评级、盈利预测、沽空、美股 SEC 申报清单/13F 或发行信息；market 必须 hk/us（可由标的形态推断）。"""
+        """Fetch CCASS, major shareholders, ratings, earnings forecasts, short selling, US SEC filings/13F, or issuance info; market must be hk/us (inferred from symbol shape when possible)."""
         return tools.intl(rt, action, symbol=symbol, market=market,
                           limit=limit, output=output, max_rows=max_rows)
 
     @mcp.tool()
     @protocol
     def wmshare_notice(
-        action: Annotated[NoticeAction, Field(description="公告高级查询动作")],
-        symbol: Annotated[str | None, Field(description="标的代码；recent/by_category/on_date 可空")] = None,
+        action: Annotated[NoticeAction, Field(description="Advanced announcement query action")],
+        symbol: Annotated[str | None, Field(description="Symbol code; optional for recent/by_category/on_date")] = None,
         market: MarketArg = None,
-        category: Annotated[str | None, Field(description="by_category 需要的公告类别")] = None,
-        date: Annotated[str | None, Field(description="on_date 需要的 YYYY-MM-DD 日期")] = None,
-        window: Annotated[str, Field(description="相对窗口，如 3m/6m/1y")] = "3m",
-        keyword: Annotated[str, Field(description="公告标题关键词")] = "",
+        category: Annotated[str | None, Field(description="Announcement category required by by_category")] = None,
+        date: Annotated[str | None, Field(description="YYYY-MM-DD date required by on_date")] = None,
+        window: Annotated[str, Field(description="Relative window, e.g. 3m/6m/1y")] = "3m",
+        keyword: Annotated[str, Field(description="Announcement title keyword")] = "",
         begin: DateArg = None,
         end: DateArg = None,
         limit: LimitArg = 20,
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """取公告列表、按类别/日期查询、单票区间和回购/减持布尔信号。"""
+        """Fetch announcement lists, category/date queries, single-symbol ranges, and buyback/reduction boolean signals."""
         return tools.notice(rt, action, symbol=symbol, market=market,
                             category=category, date=date, window=window,
                             keyword=keyword, begin=begin, end=end,
@@ -836,24 +838,24 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_batch(
-        function: Annotated[str, Field(description="目录函数名；先用 search/contract 确认")],
-        symbols: Annotated[list[str], Field(description="同市场标的列表；不要混合 cn/hk/us")],
+        function: Annotated[str, Field(description="Catalog function name; confirm with search/contract first")],
+        symbols: Annotated[list[str], Field(description="List of symbols in the same market; do not mix cn/hk/us")],
         market: MarketArg = None,
-        batch_size: Annotated[int | None, Field(ge=1, le=500, description="每批标的数")] = None,
+        batch_size: Annotated[int | None, Field(ge=1, le=500, description="Number of symbols per batch")] = None,
         on_batch_error: Annotated[
             Literal["raise", "skip"],
-            Field(description="批级错误策略；skip 仍会记录失败批"),
+            Field(description="Batch-level error policy; skip still records failed batches"),
         ] = "skip",
-        params: Annotated[dict[str, Any] | None, Field(description="透传给 batch_iter 的目录函数参数")] = None,
-        raw: Annotated[bool, Field(description="true 跳过单位规范化，仅诊断用")] = False,
+        params: Annotated[dict[str, Any] | None, Field(description="Catalog function parameters passed through to batch_iter")] = None,
+        raw: Annotated[bool, Field(description="true skips unit normalization; diagnostic use only")] = False,
         units: Annotated[
             Literal["base", "native"],
-            Field(description="base 保持 SDK 单位守护；native 保留脚本原值"),
+            Field(description="base keeps SDK unit guards; native preserves raw script values"),
         ] = "base",
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = MAX_ROWS,
     ) -> dict[str, Any]:
-        """批量调用目录函数；支持 params，返回请求数、错误和 429 续跑位置。"""
+        """Batch-call a catalog function; supports params and returns request count, errors, and a 429 resume position."""
         return tools.batch(rt, function, symbols, market=market,
                            batch_size=batch_size, on_batch_error=on_batch_error,
                            params=params, raw=raw, units=units,
@@ -862,25 +864,25 @@ def build_server(
     @mcp.tool()
     @protocol
     def wmshare_call(
-        target: Annotated[str, Field(description="catalog function 或 friendly API 的 domain.method")],
-        arguments: Annotated[dict[str, Any] | None, Field(description="目标函数/method 的公开参数")] = None,
+        target: Annotated[str, Field(description="Catalog function name or friendly API domain.method")],
+        arguments: Annotated[dict[str, Any] | None, Field(description="Public parameters of the target function/method")] = None,
         market: MarketArg = None,
         mode: Annotated[
             Literal["catalog", "api", "cost"],
-            Field(description="catalog=目录函数；api=SDK friendly API；cost=成本估算（不发请求）"),
+            Field(description="catalog=catalog function; api=SDK friendly API; cost=cost estimate (no request sent)"),
         ] = "catalog",
-        raw: Annotated[bool, Field(description="true 跳过单位规范化，仅诊断用")] = False,
+        raw: Annotated[bool, Field(description="true skips unit normalization; diagnostic use only")] = False,
         units: Annotated[
             Literal["base", "native"],
-            Field(description="base 保持 SDK 单位守护；native 保留脚本原值"),
+            Field(description="base keeps SDK unit guards; native preserves raw script values"),
         ] = "base",
         output: OutputArg = "sample",
         max_rows: MaxRowsArg = 100,
     ) -> dict[str, Any]:
-        """受控通用网关：目录函数和全部 friendly API 的长尾兜底；禁止 _df。
+        """Controlled generic gateway: fallback for catalog functions and all long-tail friendly APIs; _df is forbidden.
 
-        cbond.figures / cbond.article 会写任意路径，网关不开放（改本地 SDK）；
-        单次调用 EC 超过部署上限（WMSHARE_MCP_MAX_EC）会报 ec_budget。
+        cbond.figures / cbond.article can write to arbitrary paths and are not exposed by the gateway (use the local SDK);
+        calls whose EC exceeds the deployment cap (WMSHARE_MCP_MAX_EC) raise ec_budget.
         """
         return tools.call(rt, target, arguments=arguments, market=market,
                           mode=mode, raw=raw, units=units,
@@ -896,64 +898,65 @@ def _add_resources(mcp: FastMCP, rt: MCPRuntime) -> None:
     def overview() -> str:
         stats = wmshare.load().stats()
         return (
-            f"{SOURCE} v{wmshare.__version__}；市场 {rt.market}。"
-            f"目录：{stats['domains']} 个数据域、{stats['functions']} 个底层函数；"
-            f"friendly API {apis.route_count()} 个。先用 search/contract，"
-            "再用 task tools / batch / call。"
+            f"{SOURCE} v{wmshare.__version__}; market {rt.market}. "
+            f"Catalog: {stats['domains']} data domains, {stats['functions']} underlying functions; "
+            f"{apis.route_count()} friendly APIs. Start with search/contract, "
+            "then use task tools / batch / call."
         )
 
     @mcp.resource("wmshare://envelope")
     def envelope() -> str:
         return (
-            "所有 task tools 的返回信封（字段级结构另见各工具 outputSchema）："
-            '成功 = {"ok":true,"as_of":"数据截止日或空串","data":…,'
+            "Return envelope for all task tools (field-level schemas are in each tool's outputSchema): "
+            'success = {"ok":true,"as_of":"data cutoff date or empty string","data":...,'
             '"meta":{market,source,source_rev,units,row_count,rows_total,'
             'truncated,next_action,retrieved_at,data_freshness[,data_as_of,data_age_days,'
-            'freshness_window_days]},"links":{console,docs}}；'
-            '失败 = {"ok":false,"as_of":"","error":{kind,code,message,fix[]},'
+            'freshness_window_days]},"links":{console,docs}}; '
+            'failure = {"ok":false,"as_of":"","error":{kind,code,message,fix[]},'
             '"meta":{source,source_rev,next_action,retrieved_at,data_freshness},'
-            '"links":{console,docs}}。'
-            "顶层 as_of 与 SDK 门面 {ok,as_of,data,meta} 同层同义（4.9.5 重新引入）；"
-            "meta.data_as_of 是同一日期的溯源副本，meta 内不设 as_of 键。"
-            "data_freshness=live/stale/unknown：结果含截止日且超过 freshness_window_days"
-            "（默认 7 天，WMSHARE_MCP_STALE_DAYS 可覆盖）即为 stale，低频数据请结合"
-            " data_as_of 与 DATA_CALENDAR 判断，不要一律当实时。"
-            "解析按 ok 分支；ok=false 先读 error.fix 与 meta.next_action 纠错，"
-            "不要静默重试。data/error 二选一，SDK 序列化会在缺席一侧补 null（正常现象）。"
-            "错误码全集见 docs/ERRORS.md；单位口径见 wmshare://units。"
+            '"links":{console,docs}}. '
+            "Top-level as_of has the same meaning as the SDK facade {ok,as_of,data,meta} (reintroduced in 4.9.5); "
+            "meta.data_as_of is a provenance copy of the same date; meta has no as_of key. "
+            "data_freshness=live/stale/unknown: when the result has a cutoff date older than freshness_window_days "
+            "(default 7 days, overridable via WMSHARE_MCP_STALE_DAYS) it is stale; judge low-frequency data "
+            "with data_as_of and DATA_CALENDAR instead of assuming real time. "
+            "Branch on ok; when ok=false read error.fix and meta.next_action to correct the call, "
+            "do not retry silently. data/error are mutually exclusive; SDK serialization adds null on the missing side (expected). "
+            "Full error-code list: docs/ERRORS_EN.md; unit conventions: wmshare://units."
         )
 
     @mcp.resource("wmshare://setup")
     def setup() -> str:
         return (
-            "不配置凭证也能取真实数据：自动走免注册免费试用（按来源网络限流）。"
-            "需要独立、稳定的额度时再配置开放平台 AppID：打开 open.winmale.com 登录 → "
-            "右上角「我的」→「开放平台」→「我的应用」，复制 client_id 与 api-key；"
-            "然后运行 wmshare-mcp setup --client-id <CLIENT_ID> "
-            "--client-secret-stdin --market cn，再运行 wmshare-mcp doctor。"
-            "凭证只写入 ~/.wmshare/credentials.env。"
+            "Real data works without credentials: it falls back automatically to the free guest public pool (rate-limited by source network). "
+            "For an independent, stable quota, configure your own open-platform credentials. Recommended single API Key v2: "
+            "open https://open.winmale.com, log in, go to My -> Open Platform -> My Applications -> API Keys to create/rotate a key, "
+            "then run `wmshare-mcp setup --api-key-stdin --market cn` (or set WMSHARE_API_KEY). "
+            "Legacy pair: copy client_id and api-key from Application Info, then run "
+            "`wmshare-mcp setup --client-id <CLIENT_ID> --client-secret-stdin --market cn`. "
+            "Finally run `wmshare-mcp doctor`. Credentials are written only to ~/.wmshare/credentials.env."
         )
 
     @mcp.resource("wmshare://units")
     def units() -> str:
         return (
-            "基础单位：比率/涨跌幅/分位/占比一律小数（0.0396=3.96%，0.803=80.3%，"
-            "0.42=42% 分位）；金额/价格/市值=元；股数/成交量=股。"
-            "screener 宽度接口的 *_pct/pct_of_total 2.0 起也是小数，无例外；"
-            "展示层才格式化为百分比。"
-            "units=native 仅用于诊断，会绕开默认规范化；raw=True（SDK 侧 _raw）同理，"
-            "两者都会在返回信封里标出 meta.guards_off=true，禁止把诊断结果当已守护数据。"
+            "Base units: ratios/returns/percentiles/share percentages are always decimals (0.0396=3.96%, 0.803=80.3%, "
+            "0.42=42nd percentile); amounts/prices/market cap are in yuan; share counts/volume are in shares. "
+            "Screener breadth *_pct/pct_of_total fields have also been decimals since 2.0, with no exceptions; "
+            "only presentation layers format them as percentages. "
+            "units=native is diagnostic only and bypasses default normalization; raw=true (SDK _raw) does the same. "
+            "Both flag meta.guards_off=true in the return envelope—never treat diagnostic output as guarded data."
         )
 
     @mcp.resource("wmshare://limits")
     def limits() -> str:
         return (
-            "批量走 wmshare_batch，A 股全市场约 12 次请求；一个批次只能一个市场。"
-            "429 返回 partial=true、error.kind=LimitError、retry_after_seconds、"
-            "completed、resume_start 和 resume_symbols；不要重试已完成部分。"
-            "等待限流窗口后用 symbols[resume_start:] 或 resume_symbols 续跑。"
-            "单次 MCP 输出最多 200 行，超限时用 summary/count 或缩小范围；"
-            "时间序列（date/sas 升序）超限保留最新段，其余列表保留头部。"
+            "Use wmshare_batch for batching; a full A-share market takes about 12 requests, and one batch can only cover one market. "
+            "On 429 the response has partial=true, error.kind=LimitError, retry_after_seconds, "
+            "completed, resume_start, and resume_symbols; do not retry already completed symbols. "
+            "After the rate-limit window, resume with symbols[resume_start:] or resume_symbols. "
+            "Single MCP output is capped at 200 rows; when truncated use summary/count or narrow the request; "
+            "time series (ascending date/sas) keep the latest segment, other lists keep the head."
         )
 
     @mcp.resource("wmshare://coverage")
@@ -971,7 +974,7 @@ def _add_resources(mcp: FastMCP, rt: MCPRuntime) -> None:
             "catalog_gateway": "wmshare_call(mode='catalog')",
             "cost_gateway": "wmshare_call(mode='cost')",
             "batchable_catalog_functions": len(apis.batchable_catalog_functions()),
-            "excluded_from_mcp": ["notice_poller", "长驻订阅"],
+            "excluded_from_mcp": ["notice_poller", "long-running subscription"],
             "contract_paths": [
                 "wmshare_search(kind='api')",
                 "wmshare_contract(kind='api')",
@@ -983,19 +986,19 @@ def _add_resources(mcp: FastMCP, rt: MCPRuntime) -> None:
     def routing() -> str:
         payload = {
             "workflow": [
-                "wmshare_status 查看凭证与能力",
-                "wmshare_symbols/wmshare_search 解析标的、函数、指标或 API",
-                "wmshare_contract 查参数与单位",
-                "优先用 task tool；多标的用 wmshare_batch",
-                "长尾用 wmshare_call(mode='catalog' 或 'api')；"
-                "调用前估算 EC 用 wmshare_call(mode='cost', target=..., arguments={...})",
+                "wmshare_status: inspect credentials and capabilities",
+                "wmshare_symbols/wmshare_search: resolve symbols, functions, metrics, or APIs",
+                "wmshare_contract: check parameters and units",
+                "Prefer task tools; use wmshare_batch for multiple symbols",
+                "For long-tail calls use wmshare_call(mode='catalog' or 'api'); "
+                "estimate EC first with wmshare_call(mode='cost', target=..., arguments={...})",
             ],
             "task_tools": list(TOOL_NAMES),
             "generic_modes": {
-                "catalog": "目录函数；参数必须匹配离线目录合同",
-                "api": "SDK friendly API；参数必须匹配真实方法签名",
+                "catalog": "Catalog function; parameters must match the offline catalog contract",
+                "api": "SDK friendly API; parameters must match the real method signature",
             },
-            "context_guard": "长结果先 output=summary/count，再按需 sample",
+            "context_guard": "For long results request output=summary/count first, then sample as needed",
         }
         return json.dumps(payload, ensure_ascii=False, sort_keys=True)
 
@@ -1004,8 +1007,8 @@ def _add_resources(mcp: FastMCP, rt: MCPRuntime) -> None:
         # 内部命名空间（rptdom 等）不提供对外合同：实现细节，只经 friendly API 暴露
         if is_internal_name(name):
             return json.dumps(
-                {"error": f"{name} 是内部实现函数，不提供对外合同",
-                 "hint": "三表与审计用 cli.statements.*；查 friendly API 用 wmshare_search"},
+                {"error": f"{name} is an internal implementation function and has no public contract",
+                 "hint": "Use cli.statements.* for the three statements and audit; use wmshare_search to find friendly APIs"},
                 ensure_ascii=False, sort_keys=True)
         data = wmshare.load().function(name)
         return json.dumps(data, ensure_ascii=False, sort_keys=True)
@@ -1019,25 +1022,25 @@ def _add_prompts(mcp: FastMCP) -> None:
     @mcp.prompt()
     def wmshare_quick_analysis(symbol: str) -> str:
         return (
-            f"请分析 {symbol}：先用 wmshare_symbols 确认代码，再用 wmshare_history 取近 120 根日 K、"
-            "wmshare_metrics 取 PE_TTM 和 TTM 股息率相关目录码，wmshare_notice(action='list') 取近 3 个月公告；"
-            "所有率/分位按基础单位读数，最终给出事实和风险。"
+            f"Analyze {symbol}: first confirm the code with wmshare_symbols, then fetch the last 120 daily bars with wmshare_history, "
+            "use wmshare_metrics for catalog codes related to PE_TTM and TTM dividend yield, and wmshare_notice(action='list') for announcements over the last 3 months. "
+            "Read all rates/percentiles in base units and finish with facts and risks."
         )
 
     @mcp.prompt()
     def wmshare_fundamental_report(symbol: str) -> str:
         return (
-            f"请用 wmshare_company 分析 {symbol}：包含 profile、income、balance、cashflow、"
-            "indicators、dividend、notices；用 wmshare_statement/segments 补深挖视图，"
-            "先用 output=summary 概览，再对需要的块取 sample。"
+            f"Analyze {symbol} with wmshare_company: include profile, income, balance, cashflow, "
+            "indicators, dividend, and notices; use wmshare_statement/segments for deeper views, "
+            "start with output=summary for an overview, then sample the blocks you need."
         )
 
     @mcp.prompt()
     def wmshare_market_screen() -> str:
         return (
-            "请先用 wmshare_screen(action='breadth_summary') 判断市场宽度，"
-            "再看 top_movers 或 industry_members；候选标的用 wmshare_batch 批量核对，"
-            "不要逐票循环请求。"
+            "First use wmshare_screen(action='breadth_summary') to gauge market breadth, "
+            "then look at top_movers or industry_members; verify candidate symbols in batches with wmshare_batch, "
+            "do not loop requests per symbol."
         )
 
 

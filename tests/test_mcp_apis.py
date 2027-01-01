@@ -167,7 +167,7 @@ def test_status_reports_capability_coverage(runtime: Any) -> None:
     assert caps["friendly_apis"] == route_count()
     assert caps["first_class_tools"] == 29
     assert caps["batchable_catalog_functions"] > 100
-    assert caps["excluded_from_mcp"] == ["notice_poller", "长驻订阅"]
+    assert caps["excluded_from_mcp"] == ["notice_poller", "long-running subscription"]
 
 
 def test_catalog_contract_surface_is_complete() -> None:
@@ -195,11 +195,11 @@ def test_generic_api_gateway_invokes_and_guards(runtime: Any) -> None:
     assert result["meta"]["mode"] == "api"
     assert result["meta"]["units"] == "base"
 
-    with pytest.raises(ValueError, match="未知参数"):
+    with pytest.raises(ValueError, match="Unknown parameters"):
         tools.call(runtime, "dividend.screen_quality", {"bad": 1}, mode="api")
-    with pytest.raises(ValueError, match="私有选项"):
+    with pytest.raises(ValueError, match="private options"):
         tools.call(runtime, "dividend.screen_quality", {"_df": True}, mode="api")
-    with pytest.raises(ValueError, match="不支持 raw"):
+    with pytest.raises(ValueError, match="does not support raw"):
         tools.call(runtime, "info.profile", {"symbol": "600519"}, mode="api", raw=True)
 
 
@@ -231,7 +231,7 @@ def test_batch_params_are_forwarded() -> None:
         raw=False, units="base",
     )
     assert result["ok"] is True
-    with pytest.raises(ValueError, match="私有选项"):
+    with pytest.raises(ValueError, match="private options"):
         tools.batch(runtime, "kline.snapshot", ["600519"], params={"_df": True})
 
 
@@ -241,7 +241,7 @@ def test_every_friendly_route_is_invokable() -> None:
         # 有文件系统副作用的路由仍在 registry（SDK 层可用），但 MCP 网关
         # 必须拒绝；此处验证「拒绝」本身，其余路由继续验证可调用性。
         if (route.domain, route.method) in MCP_DENIED_ROUTES:
-            with pytest.raises(GatewayPolicyError, match="MCP 网关不开放"):
+            with pytest.raises(GatewayPolicyError, match="not exposed by the MCP gateway"):
                 invoke_api(client, route.target, {}, market="cn",
                            raw=False, units="base")
             continue
@@ -313,7 +313,7 @@ def test_mcp_registry_schema_and_resources() -> None:
     assert coverage["friendly_apis"] == route_count()
     assert coverage["first_class_tools"] == 29
     assert coverage["batchable_catalog_functions"] >= 100
-    assert coverage["excluded_from_mcp"] == ["notice_poller", "长驻订阅"]
+    assert coverage["excluded_from_mcp"] == ["notice_poller", "long-running subscription"]
     assert "--client-secret-stdin" in facts["setup"]
     assert "--client-secret " not in facts["setup"]
     for phrase in ("partial=true", "resume_start", "resume_symbols", "retry_after_seconds"):
@@ -511,7 +511,7 @@ def test_domain_action_enums_are_machine_readable() -> None:
     # B2-2：action 参数 description 必须与 MARKET_ACTIONS 同源（LLM 直接按它选组合），
     # 运行时校验（tools.market）是兜底，两者文案不许分叉。
     assert market_action["description"] == (
-        f"合法组合（domain→action|action）：{MARKET_ACTIONS_TEXT}")
+        f"Valid combinations (domain→action|action): {MARKET_ACTIONS_TEXT}")
     for name, schema in facts.items():
         for definition in schema["properties"].values():
             assert definition.get("description"), (name, definition)

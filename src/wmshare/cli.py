@@ -29,7 +29,7 @@ from wmshare import export as _export
 
 __all__ = ["main", "parser"]
 
-_REGISTER_HINT = "[wmshare] 到 https://open.winmale.com 注册免费账号获取稳定额度"
+_REGISTER_HINT = "[wmshare] sign up for a free account at https://open.winmale.com for a stable quota"
 
 # 免注册访问被服务端拒绝的终态码：报错之外再补一行注册指引。
 _REGISTER_HINT_CODES = frozenset({"ip_rate_limited", "ip_banned", "pool_unavailable"})
@@ -44,10 +44,10 @@ def _common_flags(target: argparse.ArgumentParser, *, top: bool) -> argparse.Arg
     付费凭据客户端）。SUPPRESS 让「子位置未给出」时不写该属性。
     """
     anon: dict[str, Any] = dict(action="store_true",
-                                help="强制免注册免费试用（忽略已配置的凭证）")
-    market: dict[str, Any] = dict(help="市场 cn/hk/us（默认 cn）")
+                                help="Force the free guest trial (ignore configured credentials)")
+    market: dict[str, Any] = dict(help="Market cn/hk/us (default cn)")
     js: dict[str, Any] = dict(action="store_true",
-                              help="打印原始返回（JSON）；与 --out 组合时落盘照常")
+                              help="Print the raw result (JSON); with --out, file output still happens")
     if not top:
         for kw in (anon, js):
             kw["default"] = argparse.SUPPRESS
@@ -61,7 +61,7 @@ def _common_flags(target: argparse.ArgumentParser, *, top: bool) -> argparse.Arg
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="wmshare",
-        description="wmshare 财经数据 CLI：一次调用出成品文件（md/csv/xlsx/png）")
+        description="wmshare financial-data CLI: one call produces a finished file (md/csv/xlsx/png)")
     _common_flags(p, top=True)          # 顶层（子命令前）
     sub = p.add_subparsers(dest="command")
 
@@ -70,71 +70,74 @@ def parser() -> argparse.ArgumentParser:
             argparse.ArgumentParser(add_help=False), top=False)])
         return sp
 
-    sp = task("screen", "全市场条件选股（screener.query）")
+    sp = task("screen", "Whole-market conditional screening (screener.query)")
     sp.add_argument("--where", required=True,
-                    help="XS 布尔表达式，$码须在目录内（cat.search 查）")
-    sp.add_argument("--order", default=None, help="排序指标码")
+                    help="XS boolean expression; $codes must exist in the catalog (check with cat.search)")
+    sp.add_argument("--order", default=None, help="Ordering metric code")
     sp.add_argument("--limit", type=int, default=50)
     sp.add_argument("--offset", type=int, default=0)
-    sp.add_argument("--fields", default=None, help="额外列（逗号分隔 $码）")
+    sp.add_argument("--fields", default=None, help="Extra columns (comma-separated $codes)")
     sp.add_argument("--no-normalize-last", action="store_true",
-                    help="关闭未带 _LAST 的已物化指标码自动归一到 *_LAST")
-    sp.add_argument("--asc", action="store_true", help="升序（默认降序）")
-    sp.add_argument("--out", default=None, help="落盘路径（.md/.csv/.xlsx）")
+                    help="Disable automatic normalization of materialized metric codes without _LAST to *_LAST")
+    sp.add_argument("--asc", action="store_true", help="Ascending order (default descending)")
+    sp.add_argument("--out", default=None, help="Output path (.md/.csv/.xlsx)")
 
-    ip = task("income", "收息排行/诊断/日历/拆解（dividend.*）")
-    ip.add_argument("--top-n", type=int, default=20, help="排行条数")
-    ip.add_argument("--grade", default=None, help="评级过滤（strong/mid/weak）")
-    ip.add_argument("--industry", default=None, help="行业过滤")
-    ip.add_argument("--min-yield", type=float, default=None, help="最低股息率（小数）")
-    ip.add_argument("--diagnose", default=None, help="诊断标的（逗号分隔）")
+    ip = task("income", "Income ranking/diagnostics/calendar/decomposition (dividend.*)")
+    ip.add_argument("--top-n", type=int, default=20, help="Number of ranking rows")
+    ip.add_argument("--grade", default=None, help="Rating filter (strong/mid/weak)")
+    ip.add_argument("--industry", default=None, help="Industry filter")
+    ip.add_argument("--min-yield", type=float, default=None, help="Minimum dividend yield (decimal)")
+    ip.add_argument("--diagnose", default=None, help="Symbols to diagnose (comma-separated)")
     ip.add_argument("--calendar", nargs=2, metavar=("FROM", "TO"), default=None,
-                    help="分红日历区间 YYYY-MM-DD YYYY-MM-DD")
-    ip.add_argument("--decomp", default=None, help="持有收益拆解标的（逗号分隔，≤10）")
-    ip.add_argument("--years", type=int, default=5, choices=(3, 5, 10), help="拆解年限")
-    ip.add_argument("--out", default=None, help="落盘目录（write_bundle + manifest.json）")
+                    help="Dividend calendar range: YYYY-MM-DD YYYY-MM-DD")
+    ip.add_argument("--decomp", default=None, help="Symbols for holding-return decomposition (comma-separated, <=10)")
+    ip.add_argument("--years", type=int, default=5, choices=(3, 5, 10), help="Decomposition horizon in years")
+    ip.add_argument("--out", default=None, help="Output directory (write_bundle + manifest.json)")
 
-    xp = task("index", "指数估值")
+    xp = task("index", "Index valuation")
     xsub = xp.add_subparsers(dest="index_command", required=True)
-    xt = xsub.add_parser("trend", help="PE/PB 历史分位（index.trend）",
+    xt = xsub.add_parser("trend", help="PE/PB historical percentiles (index.trend)",
                          parents=[_common_flags(
                              argparse.ArgumentParser(add_help=False), top=False)])
-    xt.add_argument("--keys", default=None, help="指数键（逗号分隔；缺省按 --group 全组）")
+    xt.add_argument("--keys", default=None, help="Index keys (comma-separated; defaults to the whole --group)")
     xt.add_argument("--group", default="broad",
                     choices=("broad", "industry", "dividend", "hk", "all"),
-                    help="缺省键组（hk=恒生系/港股通系 7 键）")
+                    help="Default key group (hk=Hang Seng/Stock Connect group, 7 keys)")
     xt.add_argument("--window", default="5y", choices=("3y", "5y", "10y"))
-    xt.add_argument("--out", default=None, help="落盘路径（.md/.csv/.xlsx）")
+    xt.add_argument("--out", default=None, help="Output path (.md/.csv/.xlsx)")
 
-    cp = task("cbond", "可转债日更成品链")
+    cp = task("cbond", "Convertible-bond daily finished-document pipeline")
     csub = cp.add_subparsers(dest="cbond_command", required=True)
-    cd = csub.add_parser("daily", help="daily → article → figures 一条链",
+    cd = csub.add_parser("daily", help="Daily -> article -> figures pipeline",
                          parents=[_common_flags(
                              argparse.ArgumentParser(add_help=False), top=False)])
     cd.add_argument("--top-n", type=int, default=20)
-    cd.add_argument("--no-article", action="store_true", help="只出事实包摘要，不成稿")
-    cd.add_argument("--no-figures", action="store_true", help="跳过出图")
-    cd.add_argument("--out", required=True, help="落盘目录")
+    cd.add_argument("--no-article", action="store_true", help="Only emit the facts-pack summary, no article")
+    cd.add_argument("--no-figures", action="store_true", help="Skip figure generation")
+    cd.add_argument("--out", required=True, help="Output directory")
 
-    tp = task("call", "透传目录函数：wmshare call kline.query_bars sym=600519")
-    tp.add_argument("target", help="目录函数名（cat.function 可查）")
-    tp.add_argument("params", nargs="*", help="参数 k=v（类型按目录声明归一）")
-    tp.add_argument("--out", default=None, help="落盘路径（.md/.csv/.xlsx）")
-    sp = task("search", "离线检索目录函数/门面/指标码（零网络、免凭证）")
-    sp.add_argument("query", help="关键词；整句中文有 bigram 兜召回，拆关键词更准（如「股息率 历史」）")
+    tp = task("call", "Pass through a catalog function: wmshare call kline.query_bars sym=600519")
+    tp.add_argument("target", help="Catalog function name (look up with cat.function)")
+    tp.add_argument("params", nargs="*", help="Parameters as k=v (types normalized per catalog declaration)")
+    tp.add_argument("--out", default=None, help="Output path (.md/.csv/.xlsx)")
+    sp = task("search", "Offline search over catalog functions/facades/metric codes (no network, no credentials)")
+    sp.add_argument("query", help="Keywords; full Chinese sentences fall back to bigram recall, split keywords are more precise (e.g. \"dividend history\")")
     sp.add_argument("--kind", default="all", choices=["all", "function", "metric", "api"],
-                    help="检索类型（api=309 个 friendly 门面，含 24 组合面；缺省 all）")
-    sp.add_argument("--limit", type=int, default=20, help="返回条数上限（缺省 20）")
+                    help="Search kind (api=all friendly facades incl. composite surfaces; default all)")
+    sp.add_argument("--limit", type=int, default=20, help="Maximum number of results (default 20)")
 
-    setup_p = sub.add_parser("setup", help="写入凭证（同 wmshare-mcp setup 的文件与权限）")
-    setup_p.add_argument("--client-id", required=True)
-    setup_p.add_argument("--client-secret", help="不推荐：会进入 shell history")
+    setup_p = sub.add_parser("setup", help="Write credentials (same file and permissions as wmshare-mcp setup)")
+    setup_p.add_argument("--api-key", help="Not recommended: leaks into shell history")
+    setup_p.add_argument("--api-key-stdin", action="store_true",
+                         help="Read the API Key v2 from stdin (recommended, single key)")
+    setup_p.add_argument("--client-id")
+    setup_p.add_argument("--client-secret", help="Not recommended: leaks into shell history")
     setup_p.add_argument("--client-secret-stdin", action="store_true",
-                         help="从 stdin 读取 API Key（推荐）")
+                         help="Read the Client Secret from stdin (legacy key pair)")
     setup_p.add_argument("--market", default="cn")
     setup_p.add_argument("--credentials-path", default=None)
 
-    sub.add_parser("doctor", help="自检凭证/目录/客户端")
+    sub.add_parser("doctor", help="Self-check credentials/catalog/client")
     return p
 
 
@@ -152,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "search":
             return _cmd_search(args)  # 离线发现入口：零网络、免凭证
         cli, source = _build_client(args)
-        print(f"[wmshare] 客户端：{source}", file=sys.stderr)
+        print(f"[wmshare] client: {source}", file=sys.stderr)
         handlers = {
             "screen": _cmd_screen, "income": _cmd_income,
             "index": _cmd_index, "cbond": _cmd_cbond, "call": _cmd_call,
@@ -173,15 +176,16 @@ def main(argv: list[str] | None = None) -> int:
 def _build_client(args: argparse.Namespace) -> tuple[Any, str]:
     if args.anonymous:
         cli = wmshare.Client.anonymous(market=args.market)
-        return cli, "public_pool（强制免注册，忽略已配置凭证）"
+        return cli, "public_pool (forced guest mode, ignoring configured credentials)"
     # 免注册回落只有 SDK 一条实现（2.7.0 的 CLI 曾自建回退分支：语义漂移，且绕过
     # WMSHARE_DISABLE_ANON）。这里只读结果，不复制判断。
     cli = wmshare.Client.from_env(market=args.market)
     if _is_public(cli):
-        print("[wmshare] 未配置凭证，已自动使用免注册免费试用（按来源网络限流；"
-              "注册免费账号并配置凭证可获独立额度）", file=sys.stderr)
-        return cli, "public_pool（自动免注册试用）"
-    return cli, "credentials（自有应用凭证）"
+        print("[wmshare] No credentials configured; using the free guest trial automatically "
+              "(rate-limited by source network; sign up for a free account and configure credentials for an independent quota)",
+              file=sys.stderr)
+        return cli, "public_pool (automatic guest trial)"
+    return cli, "credentials (own application credentials)"
 
 
 def _is_public(cli: Any) -> bool:
@@ -195,8 +199,9 @@ def _cmd_screen(cli: Any, args: argparse.Namespace) -> int:
 
     fields = [f.strip() for f in args.fields.split(",")] if args.fields else None
     if fields and _is_public(cli):
-        print("[wmshare] 警告：当前是免注册访问，试用额度由全体免注册用户共享；fields 重列"
-              "首跑消耗很大，可能一次用完可用额度（介意请注册免费账号后重跑）", file=sys.stderr)
+        print("[wmshare] Warning: guest access is active and the trial quota is shared across all guest users; "
+              "wide fields projections can consume a lot on the first run and may exhaust the available quota "
+              "(sign up for a free account and rerun if this matters)", file=sys.stderr)
     res = cli.screener.query(args.where, order=args.order, desc=not args.asc,
                              limit=args.limit, offset=args.offset, fields=fields,
                              normalize_last=not args.no_normalize_last)
@@ -204,15 +209,15 @@ def _cmd_screen(cli: Any, args: argparse.Namespace) -> int:
     rows = _rows(data.get("rows")) if isinstance(data, dict) else _rows(res)
     count = data.get("count") if isinstance(data, dict) else None
     if count is not None:
-        print(f"全市场命中 {count} 只（展示前 {len(rows)} 行）")
-    return _emit(cli, res, args, title="全市场条件选股")
+        print(f"Whole-market hits: {count} (showing first {len(rows)} rows)")
+    return _emit(cli, res, args, title="Whole-market conditional screen")
 
 
 def _cmd_income(cli: Any, args: argparse.Namespace) -> int:
     res = cli.dividend.rating(top_n=args.top_n, grade=args.grade,
                               industry=args.industry, min_yield=args.min_yield)
     if isinstance(res, dict) and res.get("ok") is False:
-        print(f"[wmshare] 榜单未就绪（cron 物化 16:50/19:40，稍后重试勿现场重算）："
+        print(f"[wmshare] Ranking not ready yet (materialized by cron at 16:50/19:40; retry later, do not recompute): "
               f"{json.dumps(res.get('meta') or {}, ensure_ascii=False)}", file=sys.stderr)
     reports: dict[str, Any] = {"rating.md": res}
     if args.diagnose:
@@ -224,10 +229,10 @@ def _cmd_income(cli: Any, args: argparse.Namespace) -> int:
         syms = [s.strip() for s in args.decomp.split(",") if s.strip()]
         reports["decomp.md"] = cli.dividend.decomp(syms, years=args.years)
     if not args.out:
-        _print_table(res, "收息排行（dividend.rating）")
+        _print_table(res, "Income ranking (dividend.rating)")
         return 0
     written = _export.write_bundle(reports, args.out)
-    print(f"已写入 {len(written)} 个文件 → {args.out}（含 manifest.json）")
+    print(f"Wrote {len(written)} files -> {args.out} (including manifest.json)")
     return 0
 
 
@@ -240,7 +245,7 @@ def _cmd_index(cli: Any, args: argparse.Namespace) -> int:
     for key in keys:
         t = cli.index.trend(key, args.window)
         if isinstance(t, dict) and t.get("ok") is False:
-            print(f"[wmshare] {key}: 缓存未命中，稍后重试（不伪造数值）", file=sys.stderr)
+            print(f"[wmshare] {key}: cache miss, retry later (values are not fabricated)", file=sys.stderr)
             continue
         data = _unwrap(t)
         if not isinstance(data, dict):
@@ -254,29 +259,29 @@ def _cmd_index(cli: Any, args: argparse.Namespace) -> int:
             row["last_date"] = last.get("date")
         rows_out.append(row)
     if not rows_out:
-        print("[wmshare] 无可用键（全部缓存未命中或演示快照不含）", file=sys.stderr)
+        print("[wmshare] No usable keys (all cache misses or not in the replay snapshot)", file=sys.stderr)
         return 2
     if args.json:
         print(json.dumps(rows_out, ensure_ascii=False))
     return _emit(cli, rows_out, args,
-                 title=f"指数估值分位（window={args.window}）")
+                 title=f"Index valuation percentiles (window={args.window})")
 
 
 def _cmd_cbond(cli: Any, args: argparse.Namespace) -> int:
     payload = cli.cbond.daily(top_n=args.top_n)
     cov = payload.get("coverage") or {}
-    print(f"快照日 {payload.get('data_date')} · 请求 {cov.get('requests_made')}/"
-          f"{cov.get('budget')} 次 · 过闸 {len(payload.get('top') or [])} 只")
+    print(f"Snapshot date {payload.get('data_date')} · requests {cov.get('requests_made')}/"
+          f"{cov.get('budget')} · passed gate {len(payload.get('top') or [])}")
     items: dict[str, Any] = {"facts.md": _facts_summary(payload)}
     if not args.no_article:
         art = cli.cbond.article(payload)
         items[f"day{payload.get('data_date')}_cb_article.md"] = art["source"]
-        print(f"成稿 {len(art['source'])} 字符")
+        print(f"Article: {len(art['source'])} chars")
     if not args.no_figures:
         figs = cli.cbond.figures(payload, args.out)
-        print(f"出图 {len(figs)} 张：{', '.join(sorted(figs))}")
+        print(f"Figures: {len(figs)} ({', '.join(sorted(figs))})")
     written = _export.write_bundle(items, args.out)
-    print(f"落盘 {len(written)} 个文件 → {args.out}（含 manifest.json）")
+    print(f"Wrote {len(written)} files -> {args.out} (including manifest.json)")
     return 0
 
 
@@ -286,34 +291,34 @@ def _cmd_search(args: argparse.Namespace) -> int:
     rows = cat.search(args.query, kind=args.kind, limit=max(1, args.limit))
     if not rows:
         suggest = cat.search_suggest(args.query)
-        tip = f"；拆出关键词再试（试试：{' / '.join(suggest)}）" if suggest \
-            else "；换更通用的词或拆成多词（如「股息率 历史」）再试"
-        print(f"无命中：{args.query!r}（kind={args.kind}）{tip}。")
+        tip = f"; try splitting into keywords (try: {' / '.join(suggest)})" if suggest \
+            else "; try a more general term or split into multiple words (e.g. 'dividend history')"
+        print(f"No hits: {args.query!r} (kind={args.kind}){tip}.")
         return 0
-    heads = ["匹配", "类型", "名称", "中文名", "域/组", "场景词"]
+    heads = ["match", "kind", "name", "cn name", "domain/group", "scenario terms"]
     lines = ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
     for r in rows:
         if r["kind"] == "metric":
-            name, cn, dom = r["code"], r.get("cn", "") or "", "指标码"
+            name, cn, dom = r["code"], r.get("cn", "") or "", "metric code"
         elif r["kind"] == "statement_field":
             # 4.31.0：财报科目段（中文名 ↔ 行键）；域列显示所属报表
             name = r.get("key") or r.get("id") or ""
             cn = r.get("cn", "") or ""
-            dom = f"财报科目·{r.get('statement', '')}"
+            dom = f"statement item · {r.get('statement', '')}"
         elif r["kind"] == "api":
             # 2026-12-25：friendly 门面段（组合面自此可被目录检索路由到）
             name = r["target"]
-            cn = (r.get("cn", "") or "") + ("（组合接口）" if r.get("composite") else "")
+            cn = (r.get("cn", "") or "") + (" (composite API)" if r.get("composite") else "")
             dom = r.get("group", "") or ""
         else:
             name, cn = r["name"], r.get("cn", "") or ""
             dom = r.get("domain", "") or ""
         lines.append(f"| {r.get('matched', '')} | {r['kind']} | `{name}` | {cn} "
-                     f"| {dom} | {'、'.join(r.get('terms_hit') or [])} |")
-    print(f"检索「{args.query}」（{len(rows)} 条，按匹配质量排序）：\n")
+                     f"| {dom} | {', '.join(r.get('terms_hit') or [])} |")
+    print(f"Search '{args.query}' ({len(rows)} rows, sorted by match quality):\n")
     print("\n".join(lines))
-    print("\n调用入口：`cli.<ns>.<method>()`（目录合同 `cat.function(名称)`；"
-          "friendly 门面 `cli.call` / MCP `wmshare_call`）。")
+    print("\nCall entry points: `cli.<ns>.<method>()` (catalog contract `cat.function(name)`; "
+          "friendly facade `cli.call` / MCP `wmshare_call`).")
     return 0
 
 
@@ -323,7 +328,7 @@ def _cmd_call(cli: Any, args: argparse.Namespace) -> int:
     kv: dict[str, str] = {}
     for item in args.params:
         if "=" not in item:
-            raise UsageError(f"参数须为 k=v 形式，收到 {item!r}", code="params")
+            raise UsageError(f"Parameters must be in k=v form, got {item!r}", code="params")
         key, _, v = item.partition("=")
         kv[key.strip()] = v
     meta = wmshare.load().function(args.target)
@@ -340,11 +345,18 @@ def _setup(args: argparse.Namespace) -> int:
     from wmshare.mcp.cli import _setup as mcp_setup
     from wmshare.mcp.constants import MARKETS
 
+    api_key_stdin = bool(getattr(args, "api_key_stdin", False))
+    api_key_inline = getattr(args, "api_key", None)
+    if api_key_stdin and api_key_inline:
+        raise ValueError("--api-key-stdin and --api-key are mutually exclusive")
+    if (api_key_stdin or api_key_inline) and (
+            args.client_id or args.client_secret or args.client_secret_stdin):
+        raise ValueError("--api-key-stdin/--api-key and client_id/client_secret credentials are mutually exclusive")
     if args.client_secret_stdin and args.client_secret:
-        raise ValueError("--client-secret-stdin 与 --client-secret 只能二选一")
+        raise ValueError("--client-secret-stdin and --client-secret are mutually exclusive")
     market = args.market or "cn"
     if market not in MARKETS:
-        raise ValueError(f"market 只支持 {'/'.join(MARKETS)}")
+        raise ValueError(f"market must be one of {'/'.join(MARKETS)}")
     args.market = market
     return mcp_setup(args)  # type: ignore[arg-type]  # 字段与 mcp.cli 同名同义
 
@@ -357,7 +369,7 @@ def _cast_params(decl: list[dict], kv: dict[str, str]) -> dict[str, Any]:
     types_by_name = {p["name"]: str(p.get("type") or "string").lower() for p in decl}
     unknown = sorted(set(kv) - set(types_by_name))
     if unknown:
-        raise UsageError(f"未知参数 {unknown}；该函数的合法参数 {sorted(types_by_name)}",
+        raise UsageError(f"Unknown parameters {unknown}; valid parameters for this function {sorted(types_by_name)}",
                          code="params")
     out: dict[str, Any] = {}
     for name, raw in kv.items():
@@ -375,7 +387,7 @@ def _cast_params(decl: list[dict], kv: dict[str, str]) -> dict[str, Any]:
             else:
                 out[name] = raw
         except ValueError:
-            raise UsageError(f"参数 {name} 类型应为 {t}，收到 {raw!r}",
+            raise UsageError(f"Parameter {name} should have type {t}, got {raw!r}",
                              code="params") from None
     return out
 
@@ -395,8 +407,8 @@ def _facts_summary(payload: dict[str, Any]) -> str:
              "as_of": f.get("as_of")} for f in pool]
     return _export.to_markdown(
         pd.DataFrame(rows),
-        title=f"可转债事实包（{payload.get('data_date')}）",
-        notes=["事实分两桶合并展示：facts=头条、derived=派生；每个值可按 sources 复算"])
+        title=f"Convertible-bond facts pack ({payload.get('data_date')})",
+        notes=["Facts merge two buckets: facts=headline, derived=derived; each value can be recomputed from sources"])
 
 
 def _print_table(res: Any, title: str) -> None:
@@ -407,7 +419,7 @@ def _emit(cli: Any, res: Any, args: argparse.Namespace, *, title: str) -> int:
     """统一出口：--out 落盘；否则（未 --json 时）打印带口径的 Markdown 表。"""
     if args.out:
         path = _export.write(res, args.out, title=title)
-        print(f"已写入 {path}")
+        print(f"Wrote {path}")
         return 0
     if not args.json:
         _print_table(res, title)

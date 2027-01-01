@@ -18,44 +18,44 @@ from wmshare.mcp.constants import MARKETS
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(
         prog="wmshare-mcp",
-        description="wmshare 本地 MCP server 与安装自检工具",
+        description="Local wmshare MCP server and setup/self-check tool",
     )
-    result.add_argument("--check", action="store_true", help="校验安装与工具注册后退出")
-    result.add_argument("--market", choices=MARKETS, help="默认市场")
+    result.add_argument("--check", action="store_true", help="Validate installation and tool registration, then exit")
+    result.add_argument("--market", choices=MARKETS, help="Default market")
     result.add_argument(
         "--transport",
         choices=("stdio", "streamable-http"),
         default="stdio",
-        help="stdio=本地子进程（默认）；streamable-http=官方托管模式（反代注入凭证头）",
+        help="stdio=local subprocess (default); streamable-http=hosted mode (reverse proxy injects credentials)",
     )
-    result.add_argument("--host", default="127.0.0.1", help="托管模式监听地址（只应绑回环）")
-    result.add_argument("--port", type=int, default=8765, help="托管模式监听端口")
-    result.add_argument("--stateless", action="store_true", help="托管模式：无服务端会话态，多实例可扩展")
+    result.add_argument("--host", default="127.0.0.1", help="Hosted-mode listen address (should bind to loopback only)")
+    result.add_argument("--port", type=int, default=8765, help="Hosted-mode listen port")
+    result.add_argument("--stateless", action="store_true", help="Hosted mode: stateless server sessions, horizontally scalable across instances")
     result.add_argument(
-        "--json-response", action="store_true", help="托管模式：POST JSON 响应（规避 nginx SSE buffering）"
+        "--json-response", action="store_true", help="Hosted mode: POST JSON responses (avoids nginx SSE buffering)"
     )
     sub = result.add_subparsers(dest="command")
-    setup_parser = sub.add_parser("setup", help="安全写入开放平台凭证")
+    setup_parser = sub.add_parser("setup", help="Securely write open-platform credentials")
     # 单 Key v2（推荐）：WMSHARE_API_KEY；旧版双 Key（--client-id + --client-secret-stdin）保持可用。
-    setup_parser.add_argument("--api-key", help="不推荐：会进入 shell history/process list")
+    setup_parser.add_argument("--api-key", help="Not recommended: leaks into shell history/process list")
     setup_parser.add_argument(
         "--api-key-stdin",
         action="store_true",
-        help="从 stdin 读取 API Key v2（推荐，单 Key）",
+        help="Read the API Key v2 from stdin (recommended, single key)",
     )
     setup_parser.add_argument("--client-id")
-    setup_parser.add_argument("--client-secret", help="不推荐：会进入 shell history/process list")
+    setup_parser.add_argument("--client-secret", help="Not recommended: leaks into shell history/process list")
     setup_parser.add_argument(
         "--client-secret-stdin",
         action="store_true",
-        help="从 stdin 读取 Client Secret（旧版双 Key）",
+        help="Read the Client Secret from stdin (legacy key pair)",
     )
     setup_parser.add_argument("--market", choices=MARKETS, default="cn")
     setup_parser.add_argument(
         "--credentials-path",
-        help="默认使用 WMSHARE_CREDENTIALS 或 ~/.wmshare/credentials.env",
+        help="Defaults to WMSHARE_CREDENTIALS or ~/.wmshare/credentials.env",
     )
-    sub.add_parser("doctor", help="检查凭证、目录和市场配置")
+    sub.add_parser("doctor", help="Check credentials, catalog, and market configuration")
     return result
 
 
@@ -168,7 +168,7 @@ def _check(args: argparse.Namespace) -> int:
     if set(names) != set(TOOL_NAMES):
         missing = sorted(set(TOOL_NAMES) - set(names))
         extra = sorted(set(names) - set(TOOL_NAMES))
-        raise RuntimeError(f"MCP tools 与合同不一致：missing={missing} extra={extra}")
+        raise RuntimeError(f"MCP tools do not match the contract: missing={missing} extra={extra}")
     payload: dict[str, Any] = {
         "ok": True,
         "version": wmshare.__version__,
@@ -188,7 +188,7 @@ def _doctor(args: argparse.Namespace) -> int:
     creds = credential_status()
     market = args.market or credential_values()["WMSHARE_MARKET"] or "cn"
     if market not in MARKETS:
-        raise ValueError(f"WMSHARE_MARKET 只支持 {'/'.join(MARKETS)}，收到 {market!r}")
+        raise ValueError(f"WMSHARE_MARKET must be one of {'/'.join(MARKETS)}, got {market!r}")
     catalog = wmshare.load().stats()
     client_ok = True
     client_error: str | None = None
@@ -228,12 +228,12 @@ def _setup(args: argparse.Namespace) -> int:
     drop_keys: tuple[str, ...]
     if api_key_stdin or api_key_inline:
         if api_key_stdin and api_key_inline:
-            raise ValueError("--api-key-stdin 与 --api-key 只能二选一")
+            raise ValueError("--api-key-stdin and --api-key are mutually exclusive")
         if has_client_flags:
-            raise ValueError("--api-key-stdin/--api-key 与 client_id/client_secret 凭据只能二选一")
+            raise ValueError("--api-key-stdin/--api-key and client_id/client_secret credentials are mutually exclusive")
         api_key = api_key_inline if api_key_inline else sys.stdin.readline().strip()
         if not api_key.strip():
-            raise ValueError("api_key 不能为空")
+            raise ValueError("api_key cannot be empty")
         updates = {
             "WMSHARE_API_KEY": api_key.strip(),
             "WMSHARE_MARKET": args.market,
@@ -241,14 +241,14 @@ def _setup(args: argparse.Namespace) -> int:
         drop_keys = ("WMSHARE_CLIENT_ID", "WMSHARE_CLIENT_SECRET")
     else:
         if args.client_secret_stdin and args.client_secret:
-            raise ValueError("--client-secret-stdin 与 --client-secret 只能二选一")
+            raise ValueError("--client-secret-stdin and --client-secret are mutually exclusive")
         if not args.client_secret_stdin and not args.client_secret:
-            raise ValueError("client_secret 必填：推荐 --client-secret-stdin")
+            raise ValueError("client_secret is required: --client-secret-stdin is recommended")
         client_secret = args.client_secret
         if args.client_secret_stdin:
             client_secret = sys.stdin.readline().strip()
         if not (args.client_id or "").strip() or not client_secret:
-            raise ValueError("client_id 与 client_secret 不能为空")
+            raise ValueError("client_id and client_secret cannot be empty")
         updates = {
             "WMSHARE_CLIENT_ID": args.client_id.strip(),
             "WMSHARE_CLIENT_SECRET": client_secret.strip(),

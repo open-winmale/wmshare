@@ -144,14 +144,14 @@ def test_bare_client_without_credentials_still_raises():
     with pytest.raises(AuthError) as ei:
         Client(catalog=load())
     assert ei.value.code == "config"
-    assert "缺少凭证" in str(ei.value) and "from_env" in str(ei.value)
-    assert "免注册" in str(ei.value) and "WMSHARE_DISABLE_ANON=1" in str(ei.value)
+    assert "Missing credentials" in str(ei.value) and "from_env" in str(ei.value)
+    assert "guest" in str(ei.value) and "WMSHARE_DISABLE_ANON=1" in str(ei.value)
 
 
 def test_disable_anon_restores_missing_credentials_error():
     """WMSHARE_DISABLE_ANON=1 → 恢复「缺少凭证」报错（迁移逃生口），且零网络。"""
     s = ScriptedSession([])
-    with pytest.raises(AuthError, match="缺少凭证") as ei:
+    with pytest.raises(AuthError, match="Missing credentials") as ei:
         Client.from_env(env={"WMSHARE_CREDENTIALS": "/nonexistent/wmshare-test/credentials.env",
                              "WMSHARE_DISABLE_ANON": "true"},
                         catalog=load(), session=s)
@@ -160,13 +160,13 @@ def test_disable_anon_restores_missing_credentials_error():
 
 def test_public_pool_rejects_credentials():
     for cid, sec in (("wm_open_x", "sec"), ("wm_open_x", ""), ("", "sec")):
-        with pytest.raises(UsageError, match="不能同时提供") as ei:
+        with pytest.raises(UsageError, match="_public_pool cannot be combined with credentials") as ei:
             Client(client_id=cid, client_secret=sec, _public_pool=True, catalog=load())
         assert ei.value.code == "config"
 
 
 def test_public_pool_must_be_bool():
-    with pytest.raises(UsageError, match="_public_pool 必须是布尔值"):
+    with pytest.raises(UsageError, match="_public_pool must be a boolean"):
         Client(client_id="wm_open_x", client_secret="sec", _public_pool="yes", catalog=load())
 
 
@@ -192,7 +192,7 @@ def test_anonymous_with_explicit_credentials_keeps_credentials():
 
 
 def test_anonymous_with_half_credentials_reports_pair_error():
-    with pytest.raises(AuthError, match="成对"):
+    with pytest.raises(AuthError, match="as a pair"):
         Client.anonymous(client_id="wm_open_x", catalog=load(), session=OAuthSession([]))
 
 
@@ -238,7 +238,7 @@ def test_public_client_401_is_not_retried():
         c.close()
     assert len(s.calls) == 1
     assert (ei.value.code, ei.value.status) == ("INVALID_TOKEN", 401)
-    assert "免注册访问被拒绝" in str(ei.value) and "检查凭证配置" not in str(ei.value)
+    assert "Guest access denied" in str(ei.value) and "Check credential configuration" not in str(ei.value)
 
 
 def test_notice_poller_on_public_client_sends_no_token():
@@ -275,7 +275,7 @@ def test_public_terminal_429_is_not_retried(code, exc, sdk_code):
         c.close()
     assert len(s.calls) == 1
     assert (ei.value.code, ei.value.status) == (sdk_code, 429)
-    assert "注册免费账号" in str(ei.value)  # 所有免注册拒绝都给注册路径
+    assert "sign up for a free account" in str(ei.value)  # 所有免注册拒绝都给注册路径
 
 
 def test_public_quota_guidance_has_no_own_app_advice():
@@ -288,7 +288,7 @@ def test_public_quota_guidance_has_no_own_app_advice():
     finally:
         c.close()
     msg = str(ei.value)
-    assert "免注册试用额度已用完" in msg and "每周" not in msg and "我的应用" not in msg
+    assert "Guest trial quota exhausted" in msg and "weekly" not in msg and "My Applications" not in msg
 
 
 def test_public_quota_code_in_200_envelope_uses_public_guidance():
@@ -300,7 +300,7 @@ def test_public_quota_code_in_200_envelope_uses_public_guidance():
             c.eval(["return 1"])
     finally:
         c.close()
-    assert ei.value.code == "EC_BALANCE_EXHAUSTED" and "每周" not in str(ei.value)
+    assert ei.value.code == "EC_BALANCE_EXHAUSTED" and "weekly" not in str(ei.value)
 
 
 def test_public_ip_banned_is_auth_error():
@@ -312,7 +312,7 @@ def test_public_ip_banned_is_auth_error():
     finally:
         c.close()
     assert (ei.value.code, ei.value.status) == ("ip_banned", 403)
-    assert "配置自有应用凭证后不受此限制" in str(ei.value)
+    assert "Configuring your own application credentials removes this restriction" in str(ei.value)
 
 
 def test_public_shard_rate_limit_is_retried_then_rate_limited():
@@ -326,8 +326,8 @@ def test_public_shard_rate_limit_is_retried_then_rate_limited():
     finally:
         c.close()
     assert len(s.calls) == 3
-    assert ei.value.code == "rate_limited" and "免注册" in str(ei.value)
-    assert "申请自己的 AppID" not in str(ei.value)
+    assert ei.value.code == "rate_limited" and "guest" in str(ei.value).lower()
+    assert "apply for your own AppID" not in str(ei.value)
 
 
 def test_public_403_policy_denied_keeps_server_code():
@@ -339,7 +339,7 @@ def test_public_403_policy_denied_keeps_server_code():
     finally:
         c.close()
     assert ei.value.code == "INSUFFICIENT_SCOPE" and ei.value.status == 403
-    assert "配置凭证后重试" in str(ei.value)
+    assert "configure credentials" in str(ei.value)
 
 
 def test_public_503_is_retried_then_server_error():
@@ -384,7 +384,7 @@ def test_credentials_mode_quota_guidance_unchanged():
     finally:
         c.close()
     assert len(_evals(s)) == 1
-    assert "配额耗尽" in str(ei.value) and "每周" in str(ei.value)
+    assert "Quota exhausted" in str(ei.value) and "weekly" in str(ei.value)
 
 
 def test_auth_mode_values_are_stable_strings():

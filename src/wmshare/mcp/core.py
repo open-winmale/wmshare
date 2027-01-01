@@ -84,7 +84,7 @@ class MCPRuntime:
     def __post_init__(self) -> None:
         self.market = _market(self.market)
         if self.credential_source not in ("env", "request"):
-            raise ValueError(f"credential_source 非法：{self.credential_source!r}（env|request）")
+            raise ValueError(f"Invalid credential_source: {self.credential_source!r} (expected env|request)")
         raw = os.getenv("WMSHARE_MCP_MAX_EC", "").strip()
         if raw:
             try:
@@ -119,8 +119,8 @@ class MCPRuntime:
             # 避免直连 sidecar 时所有匿名流量挤进服务器出口 IP 的同一份额度。
             if not visitor:
                 raise AuthError(
-                    "匿名 MCP 请求缺少网关注入的访客标识；请从 /v1/mcp 入口访问，"
-                    "或登录 open.winmale.com/mcp 生成 MCP Token",
+                    "Anonymous MCP request is missing the gateway-injected visitor identity; access through the /v1/mcp endpoint, "
+                    "or sign in at open.winmale.com/mcp to generate an MCP Token",
                     code="visitor_ip_missing",
                 )
             key = (market, "public:" + _cred_fingerprint(visitor))
@@ -173,7 +173,7 @@ def _cred_fingerprint(token: str) -> str:
 def _market(value: str | None) -> str:
     market = str(value or DEFAULT_MARKET).strip().lower()
     if market not in MARKETS:
-        raise ValueError(f"market 只支持 cn/hk/us，收到 {market!r}")
+        raise ValueError(f"market must be one of cn/hk/us, got {market!r}")
     return market
 
 
@@ -273,8 +273,8 @@ def _meta(
     if bool(out.get("raw", False)) or out.get("units") == "native":
         out["guards_off"] = True
         out["guard_note"] = (
-            "raw=True / units=native 已关闭 SDK 单位换算与量级、不变量校验；"
-            "结果仅供口径诊断，禁止直接用于数值结论或跨单位比较"
+            "raw=True / units=native disabled SDK unit conversion, magnitude checks, and invariant checks; "
+            "results are for caliber diagnostics only—do not use them for numeric conclusions or cross-unit comparisons"
         )
     return out
 
@@ -304,9 +304,9 @@ def success(
         truncated = True
         meta.setdefault(
             "next_action",
-            (f"时间序列仅保留最近 {max_rows} 行；缩小查询区间或改用 output=summary/count"
+            (f"Time series keeps only the latest {max_rows} rows; narrow the query range or use output=summary/count"
              if tail else
-             f"提高 max_rows（<= {MAX_ROWS}）、缩小筛选范围，或改用 output=summary/count"),
+             f"Increase max_rows (<= {MAX_ROWS}), narrow the filter, or use output=summary/count"),
         )
     elif isinstance(data, dict):
         shown, dict_truncated = _limit_tree(data, max_rows, tail_keys)
@@ -320,17 +320,17 @@ def success(
             has_tail_series = any(tail_keys.values()) or _has_tail_series(data)
             if has_tail_series:
                 tail_action = (
-                    f"已保留最新 {max_rows} 个时间序列点；要更多请提高 max_rows"
-                    f"（上限 {MAX_ROWS}）或改用 output=summary"
+                    f"Kept the latest {max_rows} time-series points; for more increase max_rows"
+                    f" (cap {MAX_ROWS}) or use output=summary"
                     if max_rows < MAX_ROWS else
-                    f"已保留最新 {max_rows} 个时间序列点（单次硬上限 {MAX_ROWS}）；"
-                    "该包定长且超过硬上限（如 min_bars 全天桶数 241~391），全量请用 SDK "
-                    "门面 cli.kline.min_bars(...)，或改用 output=summary 看聚合"
+                    f"Kept the latest {max_rows} time-series points (hard per-call cap {MAX_ROWS}); "
+                    "this payload is fixed-length and exceeds the hard cap (e.g. min_bars full-day buckets 241–391). "
+                    "For the full payload use the SDK facade cli.kline.min_bars(...), or use output=summary for aggregates"
                 )
             meta.setdefault(
                 "next_action",
                 (tail_action if has_tail_series else
-                 "结果包含超限的嵌套列表；缩小 include/查询范围，或改用 output=summary/count"),
+                 "Result contains nested lists over the limit; narrow include/query scope or use output=summary/count"),
             )
     row_count = rows_total if output == "count" else _row_count(shown)
     return {
@@ -352,43 +352,44 @@ def error(exc: Exception, runtime: MCPRuntime | None = None) -> dict[str, Any]:
     fix: list[str] = []
     if isinstance(exc, AuthError):
         kind = "AuthError"
-        code = "credential_required" if "缺少凭证" in message else (code or "auth")
+        code = "credential_required" if ("Missing credentials" in message or "缺少凭证" in message) else (code or "auth")
         fix = [
-            f"打开 {_links()['console']} 获取 AppId/client_id 与 API Key/client_secret",
-            "运行 wmshare-mcp setup --client-id ... --client-secret-stdin --market cn",
-            "或设置 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET",
+            f"Open {_links()['console']} to create/rotate a single API Key v2 (or legacy client_id/client_secret)",
+            "Run wmshare-mcp setup --api-key-stdin --market cn (single API Key v2, recommended)",
+            "Legacy pair: wmshare-mcp setup --client-id ... --client-secret-stdin --market cn; "
+            "or set WMSHARE_API_KEY / WMSHARE_CLIENT_ID + WMSHARE_CLIENT_SECRET",
         ]
     elif isinstance(exc, LimitError):
         kind = "LimitError"
         code = code or "limit"
         retry_after = getattr(exc, "retry_after", None)
         if retry_after is not None:
-            fix.append(f"等待约 {retry_after:g} 秒后重试")
-        fix.extend(["多标的改用 wmshare_batch", "缩小日期区间或标的数"])
+            fix.append(f"Wait about {retry_after:g} seconds before retrying")
+        fix.extend(["Use wmshare_batch for multiple symbols", "Narrow the date range or symbol count"])
     elif isinstance(exc, CatalogError):
         kind = "CatalogError"
         code = code or "catalog"
-        fix = ["先调用 wmshare_search，再用 wmshare_contract 查参数"]
+        fix = ["Call wmshare_search first, then check parameters with wmshare_contract"]
     elif isinstance(exc, UsageError):
         kind = "UsageError"
         code = code or "params"
-        fix = ["参数不合法：用 wmshare_contract 查看参数合同后修正"]
+        fix = ["Invalid parameters: check the parameter contract with wmshare_contract and correct them"]
     elif isinstance(exc, ValueError):
         kind = "UsageError"
         code = "params"
-        fix = ["参数不合法：检查枚举值、日期/区间和行数限制"]
+        fix = ["Invalid parameters: check enum values, dates/ranges, and row limits"]
         if getattr(exc, "code", "") == "gateway_policy":
             code = "gateway_policy"
-            fix = ["MCP 网关不开放该路由；改用本地 Python SDK 直接调用，"
-                   "并在你自己的环境中控制输出路径"]
+            fix = ["This route is not exposed by the MCP gateway; call the local Python SDK directly "
+                   "and control output paths in your own environment"]
     elif isinstance(exc, WmshareError):
-        fix = ["按 message 修正参数；参数合同用 wmshare_contract 查询"]
+        fix = ["Fix parameters according to message; query the parameter contract with wmshare_contract"]
         if type(exc).__name__ == "DataError":
-            fix = ["不要吞掉 DataError：先核对单位/量级与指标口径，再决定是否换接口"]
+            fix = ["Do not swallow DataError: verify units/magnitude and metric definitions before switching interfaces"]
     else:
         kind = "ToolError"
         code = code or "tool"
-        fix = ["先用 wmshare_status 检查配置，再缩小请求范围重试"]
+        fix = ["Check configuration with wmshare_status first, then narrow the request and retry"]
     return {
         "ok": False,
         # 错误信封无数据可判定截止日，与 SDK 门面失败分支同义（空串）。
@@ -406,13 +407,13 @@ def error(exc: Exception, runtime: MCPRuntime | None = None) -> dict[str, Any]:
 
 def _output(value: str) -> str:
     if value not in ("sample", "count", "summary"):
-        raise ValueError("output 只支持 sample/count/summary")
+        raise ValueError("output must be sample/count/summary")
     return value
 
 
 def _max_rows(value: int) -> int:
     if isinstance(value, bool) or not 1 <= int(value) <= MAX_ROWS:
-        raise ValueError(f"max_rows 只支持 1~{MAX_ROWS}")
+        raise ValueError(f"max_rows must be between 1 and {MAX_ROWS}")
     return int(value)
 
 

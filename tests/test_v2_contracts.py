@@ -76,7 +76,7 @@ def test_notice_list_sorted_ascending(cli):
 def test_normalize_date_accepts_compact_and_iso():
     assert normalize_date("20260131") == "2026-01-31"
     assert normalize_date("2026-01-31") == "2026-01-31"
-    with pytest.raises(UsageError, match="不合法"):
+    with pytest.raises(UsageError, match="Invalid date"):
         normalize_date("not-a-date")
 
 

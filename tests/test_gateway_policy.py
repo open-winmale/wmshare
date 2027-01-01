@@ -82,7 +82,7 @@ def test_search_kind_description_uses_runtime_count():
         return {t.name: t.inputSchema for t in listed}
 
     desc = asyncio.run(schemas())["wmshare_search"]["properties"]["kind"]["description"]
-    assert f"{apis.route_count()} 个 SDK friendly API" in desc
+    assert f"api searches all {apis.route_count()} SDK friendly APIs" in desc
     assert "127 个" not in desc
 
 
@@ -91,7 +91,7 @@ def test_search_kind_description_uses_runtime_count():
 @pytest.mark.parametrize("target", ["cbond.figures", "cbond.article"])
 def test_filesystem_routes_rejected_by_gateway(target, tmp_path):
     out = tmp_path / "should_not_exist"
-    with pytest.raises(apis.GatewayPolicyError, match="MCP 网关不开放"):
+    with pytest.raises(apis.GatewayPolicyError, match="not exposed by the MCP gateway"):
         apis.invoke_api(object(), target, {"out_dir": str(out)},
                         market="cn", raw=False, units="base")
     assert not out.exists(), "被拒的路由不允许产生任何文件"
@@ -99,11 +99,11 @@ def test_filesystem_routes_rejected_by_gateway(target, tmp_path):
 
 def test_gateway_policy_error_has_prescriptive_fix():
     envelope = core.error(
-        apis.GatewayPolicyError("cbond.figures 会向任意路径写文件"),
+        apis.GatewayPolicyError("cbond.figures writes to arbitrary paths"),
         MCPRuntime(),
     )
     assert envelope["error"]["code"] == "gateway_policy"
-    assert any("本地 Python SDK" in line for line in envelope["error"]["fix"])
+    assert any("local Python SDK" in line for line in envelope["error"]["fix"])
 
 
 def test_denied_routes_do_not_shrink_registry():
@@ -115,7 +115,7 @@ def test_denied_routes_do_not_shrink_registry():
 
 @pytest.mark.parametrize("method", sorted(apis.DENIED_CLIENT_METHODS))
 def test_low_level_client_methods_not_routable(method):
-    with pytest.raises(ValueError, match="低层 Client 方法"):
+    with pytest.raises(ValueError, match="Low-level Client methods"):
         apis.find_route(method)
 
 
@@ -135,7 +135,7 @@ class _FakeCli:
 def test_ec_budget_blocks_overspend(monkeypatch):
     rt = MCPRuntime(max_ec_per_call=5)
     monkeypatch.setattr(MCPRuntime, "client", lambda self, market=None: _FakeCli(999))
-    with pytest.raises(LimitError, match="ec_budget|超过 MCP 单次上限"):
+    with pytest.raises(LimitError, match="exceeding the MCP per-call cap"):
         tools.call(rt, "kline.bars", mode="api")
 
 

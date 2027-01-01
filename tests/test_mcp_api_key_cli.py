@@ -69,11 +69,11 @@ def test_setup_rejects_mixing_api_key_and_client_pair(tmp_path: Path, capsys) ->
     rc = main(["setup", "--api-key-stdin", "--client-id", "id", "--client-secret", "sec",
                "--credentials-path", str(tmp_path / "credentials.env")])
     assert rc == 2
-    assert "只能二选一" in capsys.readouterr().err
+    assert "mutually exclusive" in capsys.readouterr().err
     rc = main(["setup", "--api-key", "k", "--client-secret-stdin",
                "--credentials-path", str(tmp_path / "credentials.env")])
     assert rc == 2
-    assert "只能二选一" in capsys.readouterr().err
+    assert "mutually exclusive" in capsys.readouterr().err
 
 
 def test_credential_status_reads_api_key_from_env(tmp_path: Path, monkeypatch) -> None:

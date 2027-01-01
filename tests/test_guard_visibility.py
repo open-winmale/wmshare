@@ -37,7 +37,7 @@ def test_guards_off_is_visible_for_raw(runtime):
     result = tools.call(runtime, "kline.bars", mode="api", raw=True)
     assert result["ok"] is True
     assert result["meta"]["guards_off"] is True
-    assert "禁止直接用于数值结论" in result["meta"]["guard_note"]
+    assert "do not use them for numeric conclusions" in result["meta"]["guard_note"]
 
 
 def test_guards_off_is_visible_for_native_units(runtime):
@@ -77,4 +77,4 @@ def test_units_resource_documents_raw_and_guards_off():
     server = build_server(MCPRuntime(market="cn"))
     resource = server._resource_manager._resources["wmshare://units"]
     text = asyncio.run(resource.read())
-    assert "_raw" in text and "guards_off" in text and "禁止" in text
+    assert "_raw" in text and "guards_off" in text and "never treat diagnostic output" in text

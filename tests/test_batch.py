@@ -105,13 +105,13 @@ def test_cross_market_batch_is_rejected():
     from wmshare.errors import UsageError
 
     c = make_client()
-    with pytest.raises(UsageError, match="不属于当前市场") as ei:
+    with pytest.raises(UsageError, match="do not belong to the current market") as ei:
         c.batch_all("kline.snapshot", ["600519", "00700"])
     msg = str(ei.value)
-    assert "港股" in msg                      # 指出代码归属
-    assert "跨市场" in msg
+    assert "HK" in msg                      # 指出代码归属
+    assert "Mixed-market" in msg
     assert 'Client(market="cn"' in msg        # 给出可执行改法
-    assert "29 次请求" in msg                 # 给出跨市场总量算式
+    assert "29 requests" in msg                 # 给出跨市场总量算式
 
 
 def test_cross_market_rejected_in_all_batch_entries():
@@ -122,7 +122,7 @@ def test_cross_market_rejected_in_all_batch_entries():
                  lambda: c.batch_iter("kline.snapshot", ["600519", "00700"]),
                  lambda: c.call_batch("kline.snapshot", ["600519", "00700"]),
                  lambda: c.kline.batch_live(["600519", "00700"])):
-        with pytest.raises(UsageError, match="不属于当前市场"):
+        with pytest.raises(UsageError, match="do not belong to the current market"):
             call()
 
 
@@ -143,7 +143,7 @@ def test_hk_client_rejects_cn_codes():
     from wmshare.errors import UsageError
 
     c = make_client(market="hk")
-    with pytest.raises(UsageError, match="A 股"):
+    with pytest.raises(UsageError, match="A-shares"):
         c.batch_all("kline.snapshot", ["00700", "600519"])
 
 
@@ -166,9 +166,9 @@ def test_batch_iter_yields_per_batch():
 
 def test_batch_size_validation():
     c = make_client(max_limit=500)
-    with pytest.raises(UsageError, match="batch_size=600 超过单批上限 500"):
+    with pytest.raises(UsageError, match="batch_size=600 exceeds the per-batch limit 500"):
         c.batch_all("kline.snapshot", ["600519"], batch_size=600)
-    with pytest.raises(UsageError, match="batch_size 必须为正整数"):
+    with pytest.raises(UsageError, match="batch_size must be a positive integer"):
         c.batch_all("kline.snapshot", ["600519"], batch_size=0)
 
 
@@ -180,10 +180,10 @@ def test_rate_limit_stops_with_resume_hint():
     with pytest.raises(LimitError) as ei:
         c.batch_all("kline.snapshot", codes)
     msg = str(ei.value)
-    assert "第 3/6 批" in msg
-    assert "已完成 1000 / 3000 个标的" in msg
+    assert "batch 3/6" in msg
+    assert "1000 / 3000 symbols completed" in msg
     assert "codes[1000:]" in msg
-    assert "500 次/小时" in msg
+    assert "500/hour" in msg
     assert s.eval_calls == 3                        # 第 3 批失败后不再发请求
 
 
@@ -191,7 +191,7 @@ def test_rate_limit_stops_even_in_skip_mode():
     """skip 是批级容错，但 429 例外——配额耗尽时跳过无用，必须停。"""
     s = CountingSession(fail_at=2)
     c = make_client(s)
-    with pytest.raises(LimitError, match="触发限流"):
+    with pytest.raises(LimitError, match="rate-limited"):
         c.batch_all("kline.snapshot", [f"{i:06d}" for i in range(2000)],
                     on_batch_error="skip")
     assert s.eval_calls == 2
@@ -265,9 +265,9 @@ def test_batch_entries_have_no_df_param():
         assert "on_error" not in params, f"{fn.__name__} 不应有 on_error（那是票级，属 call_batch）"
     # 签名之外还要挡住经 **kwargs 透传（否则形同虚设，已实测踩过）
     c = make_client()
-    with pytest.raises(UsageError, match="批量入口不支持 _df"):
+    with pytest.raises(UsageError, match="do not support _df"):
         c.batch_all("kline.snapshot", ["600519"], _df=True)
-    with pytest.raises(UsageError, match="批量入口不支持 _df"):
+    with pytest.raises(UsageError, match="do not support _df"):
         c.batch_iter("kline.snapshot", ["600519"], _df=True)
 
 
@@ -291,7 +291,7 @@ def test_units_native_and_raw_passthrough():
     assert len(r.results) == 2
     r = c.batch_all("kline.snapshot", ["600519", "000001"], _raw=True)
     assert len(r.results) == 2
-    with pytest.raises(UsageError, match='_units 只支持'):
+    with pytest.raises(UsageError, match='_units must be'):
         c.batch_all("kline.snapshot", ["600519"], _units="bogus")
 
 
@@ -306,9 +306,9 @@ def test_max_limit_none_defaults_to_500():
 def test_batch_iter_validates_eagerly():
     """参数错误在调用时报错，不等首次迭代（生成器惰性校验是坑）。"""
     c = make_client(max_limit=500)
-    with pytest.raises(UsageError, match="超过单批上限"):
+    with pytest.raises(UsageError, match="exceeds the per-batch limit"):
         c.batch_iter("kline.snapshot", ["600519"], batch_size=999)
-    with pytest.raises(UsageError, match='on_batch_error 只支持'):
+    with pytest.raises(UsageError, match='on_batch_error must be'):
         c.batch_iter("kline.snapshot", ["600519"], on_batch_error="ignore")
 
 
@@ -367,10 +367,10 @@ def test_quota_exhaustion_stops_with_quota_hint():
     with pytest.raises(QuotaError) as ei:
         c.batch_all("kline.snapshot", codes)
     msg = str(ei.value)
-    assert "配额耗尽" in msg
-    assert "第 3/6 批" in msg
+    assert "quota exhausted" in msg
+    assert "batch 3/6" in msg
     assert "codes[1000:]" in msg
-    assert "默认应用" in msg                        # 指引：换默认应用/等周补/充值
-    assert "500 次/小时" not in msg                 # 限流文案对配额场景是误导
+    assert "default app" in msg                        # 指引：换默认应用/等周补/充值
+    assert "500/hour" not in msg                 # 限流文案对配额场景是误导
     assert ei.value.code == "EC_BALANCE_EXHAUSTED"
     assert s.eval_calls == 3

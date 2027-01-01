@@ -7,10 +7,11 @@ from __future__ import annotations
 # 401/403/429 的统一引导文案：错误消息里直接给出可执行的申请步骤，
 # 避免用户只看到原始 HTTP 状态而不知道下一步做什么。
 APPID_GUIDANCE = (
-    "申请自己的 AppID：打开 https://open.winmale.com 登录 → "
-    "右上角「我的」→「开放平台」→「我的应用」→「查看应用信息」，复制两个值（缺一不可）：client_id 与 api-key；"
-    "然后设置 WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET，"
-    "或写入 ~/.wmshare/credentials.env。"
+    "Get your own open-platform credentials: open https://open.winmale.com and log in, then go to "
+    "My (top right) -> Open Platform -> My Applications. Recommended: create/rotate a single API Key v2 under "
+    "API Keys (shown once), then set WMSHARE_API_KEY or write it to ~/.wmshare/credentials.env. "
+    "Legacy pair: open Application Info and copy both client_id and api-key (both required), then set "
+    "WMSHARE_CLIENT_ID / WMSHARE_CLIENT_SECRET or write them to ~/.wmshare/credentials.env."
 )
 
 # 配额终态码（与 winmale 网关 error registry 对齐）：持续性，重试无意义。
@@ -20,9 +21,9 @@ QUOTA_CODES = frozenset({
 })
 
 QUOTA_GUIDANCE = (
-    "配额已耗尽，重试无效：平台默认应用仍有每周额度（每周一补满）；"
-    "自建附加应用为一次性额度、不参与每周补充——"
-    "可到 open.winmale.com「我的应用」换用默认应用凭证，或升级会员/充值。"
+    "Quota exhausted; retrying will not help: the platform default app still gets a weekly quota (refilled every Monday); "
+    "self-built extra apps have a one-time quota and do not participate in weekly refills—switch to the default app credentials "
+    "in My Applications at open.winmale.com, or upgrade your membership/recharge."
 )
 
 

@@ -174,7 +174,7 @@ def test_strict_cred_mode_rejects_loose_permissions(tmp_path):
     p = tmp_path / "credentials.env"
     p.write_text("WMSHARE_CLIENT_ID=abc\n", encoding="utf-8")
     p.chmod(0o644)
-    with pytest.raises(UsageError, match="权限"):
+    with pytest.raises(UsageError, match="readable by group/other"):
         read_credentials_file(p, env={"WMSHARE_STRICT_CRED_MODE": "1"})
 
 

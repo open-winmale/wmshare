@@ -74,17 +74,17 @@ def test_client_pair_still_uses_client_credentials_grant():
 
 
 def test_api_key_and_client_pair_are_mutually_exclusive():
-    with pytest.raises(UsageError, match="二选一"):
+    with pytest.raises(UsageError, match="choose either"):
         Client(base_url="https://t", api_key="k", client_id="id", client_secret="sec",
                catalog=load(), session=ApiKeySession())
-    with pytest.raises(UsageError, match="二选一"):
+    with pytest.raises(UsageError, match="choose either"):
         Client(base_url="https://t", api_key="k", client_secret="sec",
                catalog=load(), session=ApiKeySession())
-    with pytest.raises(UsageError, match="api_key 必须是非空字符串"):
+    with pytest.raises(UsageError, match="api_key must be a non-empty string"):
         Client(base_url="https://t", api_key="", catalog=load(), session=ApiKeySession())
-    with pytest.raises(UsageError, match="api_key 必须是非空字符串"):
+    with pytest.raises(UsageError, match="api_key must be a non-empty string"):
         Client(base_url="https://t", api_key=123, catalog=load(), session=ApiKeySession())
-    with pytest.raises(UsageError, match="_public_pool 与凭证不能同时提供"):
+    with pytest.raises(UsageError, match="_public_pool cannot be combined with credentials"):
         Client(base_url="https://t", api_key="k", _public_pool=True,
                catalog=load(), session=ApiKeySession())
 

@@ -11,6 +11,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.66.4] - 2027-01-01
+
+English canonical user-facing surfaces for global developers (error codes, status and return shapes unchanged).
+
+### Changed
+
+- **English runtime messages**: SDK exceptions/guidance, credential/configuration errors, auth/quota/rate-limit/validation
+  messages, CLI output and `wmshare-mcp` setup/doctor/status hints are now English canonical.
+- **English MCP surface**: all FastMCP tool descriptions, parameter field descriptions, resources and prompts are English.
+- **CLI single-key setup**: top-level `wmshare setup` accepts `--api-key` / `--api-key-stdin` (mutually exclusive with
+  `--client-id` / `--client-secret` / `--client-secret-stdin`).
+
+### Docs
+
+- Added `README.en.md`, `docs/MCP_EN.md`, `docs/ERRORS_EN.md`; updated `docs/QUICKSTART_EN.md` with single API key and
+  hosted MCP setup.
+
 ## [4.66.3] - 2027-01-01
 
 单 Key v2 认证（API Key v2）：一个不可读随机 key 即可鉴权，SDK / MCP / 直调 HTTP 全链路支持；旧版

@@ -227,9 +227,9 @@ def test_generic_call_contract(runtime: MCPRuntime) -> None:
     assert result["data"]["symbol"] == "600519"
     assert result["meta"]["mode"] == "catalog"
     assert result["meta"]["units"] == "base"
-    with pytest.raises(ValueError, match="未知参数"):
+    with pytest.raises(ValueError, match="Unknown parameters"):
         tools.call(runtime, "kline.snapshot", {"bad": 1})
-    with pytest.raises(ValueError, match="私有选项"):
+    with pytest.raises(ValueError, match="private options"):
         tools.call(runtime, "kline.snapshot", {"_df": True})
 
 

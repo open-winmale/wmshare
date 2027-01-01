@@ -112,29 +112,29 @@ def test_auto_require_for_unpreloaded_ns(client):
 
 
 def test_param_validation(client):
-    with pytest.raises(WmshareError, match="未知参数"):
+    with pytest.raises(WmshareError, match="unknown parameters"):
         client.call("kline.query_bars", sym="600519", n=10)
-    with pytest.raises(WmshareError, match="必填参数 sym"):
+    with pytest.raises(WmshareError, match="missing required parameter sym"):
         client.call("moneyflow.query_bars", limit=5)
     with pytest.raises(KeyError, match="未知函数"):
         client.call("kline.no_such_fn", sym="600519")
-    with pytest.raises(WmshareError, match="需要 int"):
+    with pytest.raises(WmshareError, match="expects int"):
         client.call("kline.query_bars", sym="600519", limit="30")
-    with pytest.raises(WmshareError, match="不在允许值"):
+    with pytest.raises(WmshareError, match="not in allowed values"):
         client.call("rptdom.statement", sym="600519", domain="not.a.statement")
 
 
 def test_batch_name_must_be_catalog_function(client):
     """指标码不是批量入口的 name：报错里给出一票多码的正确路径。"""
-    with pytest.raises(WmshareError, match="指标码不是函数名") as ei:
+    with pytest.raises(WmshareError, match="metric codes are not function names") as ei:
         client.call_batch("indicator.get", ["600519"])
     assert "cli.indicator.metrics" in str(ei.value)
-    with pytest.raises(WmshareError, match="指标码不是函数名"):
+    with pytest.raises(WmshareError, match="metric codes are not function names"):
         client.call("indicator.get", sym="600519")
 
 
 def test_max_limit_caps_limit_params(client):
-    with pytest.raises(WmshareError, match="超过单次请求上限 500"):
+    with pytest.raises(WmshareError, match="exceeds the per-request limit 500"):
         client.call("kline.query_bars", sym="600519", limit=501)
     client.call("kline.query_bars", sym="600519", limit=500)  # 上限值本身放行
     c2 = Client(base_url="https://t", client_id="i", client_secret="s",
@@ -145,28 +145,28 @@ def test_max_limit_caps_limit_params(client):
 # ---- 凭证解析：SDK 不再内置体验 AppID，缺凭证必须在构造期报错并给指引 ----
 
 def test_client_without_credentials_rejected():
-    with pytest.raises(WmshareError, match="缺少凭证") as ei:
+    with pytest.raises(WmshareError, match="Missing credentials") as ei:
         Client(base_url="https://t", catalog=load(), session=FakeSession())
     assert ei.value.code == "config"
     assert "open.winmale.com" in str(ei.value)
     # 报错即引导：免注册入口必须随错误给出（from_env 凭据双缺自动走免注册免费试用）
     assert "Client.from_env()" in str(ei.value)
-    assert "免注册" in str(ei.value)
+    assert "guest" in str(ei.value)
 
 
 def test_missing_credentials_mention_legacy_finpipe(monkeypatch, tmp_path):
     """更名迁移指引：检测到旧 finpipe 配置残留时，缺凭证报错附迁移提示（只指路不映射）。"""
     monkeypatch.setenv("FINPIPE_CLIENT_ID", "old-id")
     monkeypatch.delenv("FINPIPE_CLIENT_SECRET", raising=False)
-    with pytest.raises(WmshareError, match="缺少凭证") as ei:
+    with pytest.raises(WmshareError, match="Missing credentials") as ei:
         Client(base_url="https://t", catalog=load(), session=FakeSession())
-    assert "FINPIPE_CLIENT_ID" in str(ei.value) and "迁移" in str(ei.value)
+    assert "FINPIPE_CLIENT_ID" in str(ei.value) and "migrate" in str(ei.value)
 
     monkeypatch.delenv("FINPIPE_CLIENT_ID", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))      # 无 ~/.finpipe/ 残留
-    with pytest.raises(WmshareError, match="缺少凭证") as ei2:
+    with pytest.raises(WmshareError, match="Missing credentials") as ei2:
         Client(base_url="https://t", catalog=load(), session=FakeSession())
-    assert "迁移" not in str(ei2.value)
+    assert "migrate" not in str(ei2.value)
 
 
 def test_dir_exposes_all_namespaces():
@@ -181,16 +181,16 @@ def test_dir_exposes_all_namespaces():
 
 
 def test_partial_credentials_rejected():
-    with pytest.raises(WmshareError, match="成对"):
+    with pytest.raises(WmshareError, match="as a pair"):
         Client(base_url="https://t", client_id="only-id",
                catalog=load(), session=FakeSession())
-    with pytest.raises(WmshareError, match="成对"):
+    with pytest.raises(WmshareError, match="as a pair"):
         Client(base_url="https://t", client_secret="only-sec",
                catalog=load(), session=FakeSession())
 
 
 @pytest.mark.parametrize("kwargs,match", [
-    ({"market": "jp"}, "market 只支持"),
+    ({"market": "jp"}, "market must be one of"),
     ({"base_url": "http://api.example.com"}, "HTTPS"),
     ({"base_url": "not-a-url"}, "HTTPS"),
     ({"timeout": 0}, "timeout"),
@@ -221,7 +221,7 @@ def test_from_env_prefers_explicit_env():
 
 def test_from_env_partial_raises(tmp_path):
     # WMSHARE_CREDENTIALS 指向不存在文件：隔离本机 ~/.wmshare/credentials.env
-    with pytest.raises(WmshareError, match="成对"):
+    with pytest.raises(WmshareError, match="as a pair"):
         Client.from_env(env={"WMSHARE_CLIENT_ID": "id-1",
                              "WMSHARE_CREDENTIALS": str(tmp_path / "absent.env")},
                         base_url="https://t", catalog=load(), session=FakeSession())
@@ -255,12 +255,12 @@ def test_namespace_facade(client):
     client.call("rptdom.statement", sym="600519", domain="fin.income_statement")
     assert last_eval(client)["json"]["xs_lines"][-1] == \
         'return rptdom.statement("600519", "fin.income_statement")'
-    with pytest.raises(AttributeError, match="不在目录中"):
+    with pytest.raises(AttributeError, match="not in the catalog"):
         client.no_such_ns.query(sym="1")
     # L1 精简条目：回退 inventory 签名参数，可直接调用
     client.call("kline.fmt_snapshot_line", sym="600519")
     assert last_eval(client)["json"]["xs_lines"] == ['return kline.fmt_snapshot_line("600519")']
-    with pytest.raises(WmshareError, match="未知参数"):
+    with pytest.raises(WmshareError, match="unknown parameters"):
         client.call("kline.fmt_snapshot_line", code="600519")
 
 
@@ -400,7 +400,7 @@ def test_batch_result_tracks_requested_and_detects_missing_keys(client):
     out = client.call_batch("kline.snapshot", ["600519", "000001"])
     assert out.requested == 2
     client.session.eval_result = {"600519": {"close": 1}}
-    with pytest.raises(WmshareError, match="批量返回缺少"):
+    with pytest.raises(WmshareError, match="batch response is missing"):
         client.call_batch("kline.snapshot", ["600519", "000001"])
 
 
@@ -505,13 +505,13 @@ def test_symbol_alias_does_not_override_explicit_real_name(client):
     client.call("cbond.of_stock", stk="601009")
     assert last_eval(client)["json"]["xs_lines"][-1] == 'return cbond.of_stock("601009")'
 
-    with pytest.raises(WmshareError, match="未知参数"):
+    with pytest.raises(WmshareError, match="unknown parameters"):
         client.call("cbond.of_stock", sym="601009", symbol="601009")
 
 
 def test_symbol_alias_absent_for_functions_without_symbol(client):
     """没有标的参数的函数不受别名影响，symbol= 照旧报未知参数。"""
-    with pytest.raises(WmshareError, match="未知参数"):
+    with pytest.raises(WmshareError, match="unknown parameters"):
         client.call("cbond.board", symbol="601009")
 
 
@@ -824,7 +824,7 @@ def test_upgrade_header_warns_once_per_process():
     msgs = [str(w.message) for w in caught if "SDK" in str(w.message)]
     assert msgs, "应发出 SDK 升级警告"
     assert "wmshare>=4.9.1" in msgs[0]
-    assert "最低支持版本" in msgs[0]      # 1.19.0 < 1.22.2 → 措辞应更强
+    assert "minimum supported version" in msgs[0]      # 1.19.0 < 1.22.2 → 措辞应更强
     # 第二次调用不再重复提示（同 (client, latest, min)）
     with _w.catch_warnings(record=True) as caught2:
         _w.simplefilter("always")
@@ -840,8 +840,8 @@ def test_upgrade_header_soft_wording_between_min_and_latest():
         _w.simplefilter("always")
         c.call("kline.query_last", sym="600519")
     msgs = [str(w.message) for w in caught if "SDK" in str(w.message)]
-    assert msgs and "落后于最新版" in msgs[0]
-    assert "最低支持版本" not in msgs[0]
+    assert msgs and "behind the latest release" in msgs[0]
+    assert "minimum supported version" not in msgs[0]
 
 
 def test_no_upgrade_header_no_warning():
@@ -864,7 +864,7 @@ def test_upgrade_header_without_latest_uses_plain_command():
         c.call("kline.query_last", sym="600519")
     msgs = [str(w.message) for w in caught if "SDK" in str(w.message)]
     assert msgs, "仍应提示（min 已知）"
-    assert "pip install -U wmshare。" in msgs[0]
+    assert "pip install -U wmshare." in msgs[0]
     assert "wmshare>=" not in msgs[0]
 
 
@@ -902,8 +902,8 @@ def test_call_alias_emission_uses_canonical_name_and_hint(client):
     with pytest.raises(UsageError) as ei:
         client.call("kline.bars", sym="600519", n=5)
     msg = str(ei.value)
-    assert "未知参数" in msg and "['n']" in msg
-    assert "形参按目录合同" in msg
+    assert "unknown parameters" in msg and "['n']" in msg
+    assert "follow the catalog contract" in msg
     assert "cli.kline.bars(...)" in msg
     assert ei.value.code == "params"
 

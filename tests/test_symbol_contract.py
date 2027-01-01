@@ -182,7 +182,7 @@ def test_array_symbol_params_are_normalized():
 def test_batch_rejects_class_alias_and_marker_bypass():
     c = _client("cn")
     for bad in (["600519", "BRK.B"], ["600519", "BRK_B"], ["600519", "00700.HK"]):
-        with pytest.raises(UsageError, match="不属于当前市场") as ei:
+        with pytest.raises(UsageError, match="do not belong to the current market") as ei:
             c.call_batch("kline.snapshot", bad)
         assert ei.value.code == "market"
 

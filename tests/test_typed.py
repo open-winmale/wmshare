@@ -114,7 +114,7 @@ def test_typed_raw_passthrough(cli):
 
 
 def test_typed_max_limit_guard(cli):
-    with pytest.raises(WmshareError, match="超过单次请求上限 500"):
+    with pytest.raises(WmshareError, match="exceeds the per-request limit 500"):
         cli.bonus.query_list(sym="600519", limit=9999)
 
 

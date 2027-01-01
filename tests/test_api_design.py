@@ -299,13 +299,13 @@ def test_call_batch_skip_mode_isolates_errors(cli):
 
 
 def test_call_batch_guards(cli):
-    with pytest.raises(UsageError, match="没有标的参数"):
+    with pytest.raises(UsageError, match="no symbol parameter"):
         cli.call_batch("notice.query_recent", ["600519"])
-    with pytest.raises(UsageError, match="不要在 kwargs 传"):
+    with pytest.raises(UsageError, match="in kwargs"):
         cli.call_batch("kline.query_bars", ["600519"], sym="600519")
     with pytest.raises(UsageError, match="on_error"):
         cli.call_batch("kline.query_bars", ["600519"], on_error="bogus")
-    with pytest.raises(LimitError, match="超过上限"):
+    with pytest.raises(LimitError, match="exceeds the limit"):
         c = Client(base_url="https://t", client_id="i", client_secret="s",
                    catalog=load(), session=FakeSession(), max_limit=1)
         c.call_batch("kline.query_bars", ["600519", "000001"])
@@ -319,7 +319,7 @@ def test_holdertrade_by_symbol_facade_cap(cli):
     撞 INT 受控拒绝（网关映射 500 INTERNAL_ERROR），2026-11-30 生产实证会诱发
     平台 agent 短窗重试。帽内放行、显式关闭通用线（max_limit=None）不拦。
     """
-    with pytest.raises(LimitError, match="超过单次上限 200"):
+    with pytest.raises(LimitError, match="exceeds the per-request cap 200"):
         cli.holdertrade.by_symbol("600519", limit=201)
     with pytest.raises(LimitError, match="holdertrade.by_date"):
         cli.holdertrade.by_symbol("600519", limit=500)  # 通用线不触发（500 不>500），帽拦

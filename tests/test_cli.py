@@ -57,7 +57,7 @@ def test_index_trend_replay_writes_md(replay_cli, capsys):
          "/tmp/wm_test_trend.md"], capsys)
     assert code == 0, err
     text = open("/tmp/wm_test_trend.md", encoding="utf-8").read()
-    assert "指数估值分位" in text and "index.hs300" in text
+    assert "Index valuation percentiles" in text and "index.hs300" in text
     assert "pe_pct" in text
 
 
@@ -83,7 +83,7 @@ def test_index_trend_all_keys_missing_exits_2(capsys, monkeypatch):
                         ), "stub"))
     code, _, err = _run(["index", "trend"], capsys)
     assert code == 2
-    assert "无可用键" in err and "index.a" in err
+    assert "No usable keys" in err and "index.a" in err
 
 
 # ---- call 动词 ----
@@ -140,7 +140,7 @@ def test_build_client_without_credentials_is_public_pool(monkeypatch, tmp_path, 
     finally:
         client.close()
     err = capsys.readouterr().err
-    assert "免注册免费试用" in err and "匿名" not in err
+    assert "free guest trial" in err and "anonymous" not in err
 
 
 def test_build_client_with_credentials_prefers_them(monkeypatch, tmp_path):
@@ -173,7 +173,7 @@ def test_build_client_disable_anon_raises_missing_credentials(monkeypatch, tmp_p
     """WMSHARE_DISABLE_ANON=1：恢复「缺少凭证」报错（迁移逃生口，语义不变）。"""
     _clean_env(monkeypatch, tmp_path)
     monkeypatch.setenv("WMSHARE_DISABLE_ANON", "1")
-    with pytest.raises(cli.wmshare.AuthError, match="缺少凭证"):
+    with pytest.raises(cli.wmshare.AuthError, match="Missing credentials"):
         cli._build_client(_call_args())
 
 
@@ -199,8 +199,8 @@ def test_screen_fields_on_public_client_warns_but_proceeds(capsys, monkeypatch):
     code, _, err = _run(["screen", "--where", "$X > 0.1", "--fields", "$X",
                          "--out", "/tmp/wm_public_pool.md"], capsys)
     assert calls["fields"] == ["$X"]
-    warning = err.split("警告", 1)[1]
-    assert "免注册" in warning and "50 万 EC" not in warning
+    warning = err.split("Warning", 1)[1]
+    assert "guest" in warning and "50 万 EC" not in warning
 
 
 # ---- income / cbond：回放夹具未拍摄面显式降级 ----
@@ -237,14 +237,14 @@ def test_setup_conflicting_secret_flags(capsys):
 def test_search_offline_lists_matches(capsys):
     code, out, _ = _run(["search", "股息率"], capsys)
     assert code == 0
-    assert "检索「股息率」" in out
+    assert "Search '股息率'" in out
     assert "cli.<ns>.<method>()" in out
 
 
 def test_search_no_hits_is_graceful(capsys):
     code, out, _ = _run(["search", "zzz_not_a_real_term_zzz"], capsys)
     assert code == 0
-    assert "无命中" in out
+    assert "No hits" in out
 
 
 def test_doctor_dispatch_uses_mcp_impl(monkeypatch, capsys):
@@ -312,4 +312,4 @@ def test_setup_rejects_unknown_market(capsys):
     code, _, err = _run(["setup", "--client-id", "i", "--client-secret", "s",
                          "--market", "xx"], capsys)
     assert code == 2
-    assert "market 只支持" in err
+    assert "market must be one of" in err

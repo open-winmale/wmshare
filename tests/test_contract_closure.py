@@ -250,7 +250,7 @@ def _mcp_runtime(result: Any = None) -> tuple[MCPRuntime, FakeSession]:
 
 def test_mcp_statement_requires_symbol_instead_of_none_coercion() -> None:
     rt, _ = _mcp_runtime()
-    with pytest.raises(ValueError, match="需要 symbol"):
+    with pytest.raises(ValueError, match="requires symbol"):
         tools.statement(rt, "income")
 
 

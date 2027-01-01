@@ -125,7 +125,7 @@ def test_company_default_include(runtime):
 
 
 @pytest.mark.parametrize("kwargs,match", [
-    ({"include": ["nope"]}, "include 不支持"),
+    ({"include": ["nope"]}, "include does not support"),
     ({"years": 0}, "years"),
     ({"limit": 101}, "limit"),
 ])
@@ -152,17 +152,17 @@ def test_market_every_action(runtime, domain, action, kwargs):
 
 
 @pytest.mark.parametrize("domain,action,kwargs,match", [
-    ("nope", "x", {}, "domain 只支持"),
-    ("kline", "nope", {}, "action 只支持"),
-    ("cbond", "call_hits", {"symbol": "600519"}, "需要 trig"),
-    ("cbond", "kline_window", {"symbol": "600519"}, "需要 n"),
-    ("index", "members", {}, "需要 key"),
-    ("index", "valuation", {}, "需要 key"),
-    ("index", "trend", {}, "需要 key"),
-    ("board", "moneyflow", {}, "需要 date"),
-    ("board", "moneyflow_last", {"src": "nope"}, "src 只支持"),
-    ("blocktrade", "by_date", {}, "需要 date"),
-    ("holdertrade", "by_date", {}, "需要 date"),
+    ("nope", "x", {}, "domain must be one of"),
+    ("kline", "nope", {}, "action for domain=kline must be one of"),
+    ("cbond", "call_hits", {"symbol": "600519"}, "requires trig"),
+    ("cbond", "kline_window", {"symbol": "600519"}, "requires n"),
+    ("index", "members", {}, "requires key"),
+    ("index", "valuation", {}, "requires key"),
+    ("index", "trend", {}, "requires key"),
+    ("board", "moneyflow", {}, "requires date"),
+    ("board", "moneyflow_last", {"src": "nope"}, "src must be one of"),
+    ("blocktrade", "by_date", {}, "requires date"),
+    ("holdertrade", "by_date", {}, "requires date"),
 ])
 def test_market_invalid_params(runtime, domain, action, kwargs, match):
     with pytest.raises(ValueError, match=match):
@@ -219,11 +219,11 @@ def test_screen_every_action(runtime, action, kwargs):
 
 
 @pytest.mark.parametrize("action,kwargs,match", [
-    ("nope", {}, "action 不受支持"),
-    ("boolean", {"symbol": "600519", "test": "nope"}, "test 只支持"),
-    ("boolean", {"test": "limit_up"}, "需要 symbol"),
-    ("query", {}, "需要 where"),
-    ("industry_members", {}, "需要 industry"),
+    ("nope", {}, "Unsupported action"),
+    ("boolean", {"symbol": "600519", "test": "nope"}, "test must be one of"),
+    ("boolean", {"test": "limit_up"}, "requires symbol"),
+    ("query", {}, "requires where"),
+    ("industry_members", {}, "requires industry"),
 ])
 def test_screen_invalid_params(runtime, action, kwargs, match):
     with pytest.raises(ValueError, match=match):
@@ -239,9 +239,9 @@ def test_notice_every_action(runtime, action):
 
 
 @pytest.mark.parametrize("kwargs,match", [
-    ({"action": "nope"}, "action 只支持"),
-    ({"action": "by_category"}, "需要 category"),
-    ({"action": "on_date"}, "需要 date"),
+    ({"action": "nope"}, "action must be one of"),
+    ({"action": "by_category"}, "requires category"),
+    ({"action": "on_date"}, "requires date"),
 ])
 def test_notice_invalid_params(runtime, kwargs, match):
     with pytest.raises(ValueError, match=match):
@@ -254,7 +254,7 @@ def test_intl_every_action(runtime, action):
 
 
 def test_intl_rejects_cn_market(runtime):
-    with pytest.raises(ValueError, match="只支持 market=hk/us"):
+    with pytest.raises(ValueError, match="only support market=hk/us"):
         tools.intl(runtime, "query_ccass", "00700", market="cn")
 
 
@@ -276,7 +276,7 @@ def test_statement_every_action(runtime, action):
 
 
 def test_statement_notes_requires_code(runtime):
-    with pytest.raises(ValueError, match="notes 需要 code"):
+    with pytest.raises(ValueError, match="notes requires code"):
         tools.statement(runtime, "notes", symbol="600519")
 
 
@@ -307,7 +307,7 @@ def test_corporate_every_action(runtime, action):
 
 
 def test_corporate_at_action_needs_annual_and_sampling(runtime):
-    with pytest.raises(ValueError, match="需要同时提供 annual 和 sampling"):
+    with pytest.raises(ValueError, match="requires both annual and sampling"):
         tools.corporate(runtime, "query_capital_change_at", symbol="600519")
 
 
@@ -324,7 +324,7 @@ def test_disclosures_every_kind(runtime, kind, kwargs):
 
 
 def test_disclosures_rejects_bad_date_pair(runtime):
-    with pytest.raises(ValueError, match="需同时提供"):
+    with pytest.raises(ValueError, match="must be provided together"):
         tools.disclosures(runtime, begin="2026-10-01")
 
 
@@ -382,12 +382,12 @@ def test_income_every_action(runtime, action, kwargs):
 
 
 @pytest.mark.parametrize("kwargs,match", [
-    ("nope", "action 只支持"),
+    ("nope", "action must be one of"),
 ])
 def test_income_invalid_action(runtime, kwargs, match):
     with pytest.raises(ValueError, match=match):
         tools.income(runtime, kwargs)
-    with pytest.raises(ValueError, match="symbols 不能为空"):
+    with pytest.raises(ValueError, match="symbols cannot be empty"):
         tools.income(runtime, "diagnose")
 
 
@@ -398,9 +398,9 @@ def test_backtest_every_rule(runtime, rule):
 
 
 def test_backtest_invalid_params(runtime):
-    with pytest.raises(ValueError, match="rule 只支持"):
+    with pytest.raises(ValueError, match="rule must be one of"):
         tools.backtest(runtime, "600519", rule="nope")
-    with pytest.raises(ValueError, match="同时提供"):
+    with pytest.raises(ValueError, match="provided together"):
         tools.backtest(runtime, "600519", begin="2026-01-01")
 
 
@@ -411,7 +411,7 @@ def test_etf_every_action(runtime, action):
 
 
 def test_etf_invalid_action(runtime):
-    with pytest.raises(ValueError, match="action 只支持"):
+    with pytest.raises(ValueError, match="action must be one of"):
         tools.etf(runtime, "nope", "510300")
 
 
@@ -421,9 +421,9 @@ def test_macro_every_action(runtime, action):
 
 
 def test_macro_invalid_params(runtime):
-    with pytest.raises(ValueError, match="action 只支持"):
+    with pytest.raises(ValueError, match="action must be one of"):
         tools.macro(runtime, "nope", "$CPI")
-    with pytest.raises(ValueError, match="需要 symbol"):
+    with pytest.raises(ValueError, match="requires symbol"):
         tools.macro(runtime, "query", " ")
 
 
@@ -439,11 +439,11 @@ def test_valuation_every_action(runtime, action, kwargs):
 
 
 def test_valuation_invalid_params(runtime):
-    with pytest.raises(ValueError, match="action 只支持"):
+    with pytest.raises(ValueError, match="action must be one of"):
         tools.valuation(runtime, "nope", symbol="600519")
-    with pytest.raises(ValueError, match="metric 只支持"):
+    with pytest.raises(ValueError, match="metric must be one of"):
         tools.valuation(runtime, "hist_stats", symbol="600519", metric="nope")
-    with pytest.raises(ValueError, match="同时提供"):
+    with pytest.raises(ValueError, match="provided together"):
         tools.valuation(runtime, "daily_basic", symbol="600519", begin="2026-11-01")
 
 
@@ -456,9 +456,9 @@ def test_toplist_every_action(runtime, action, kwargs):
 
 
 def test_toplist_invalid_params(runtime):
-    with pytest.raises(ValueError, match="action 只支持"):
+    with pytest.raises(ValueError, match="action must be one of"):
         tools.toplist(runtime, "nope")
-    with pytest.raises(ValueError, match="需要 trade_date"):
+    with pytest.raises(ValueError, match="requires trade_date"):
         tools.toplist(runtime, "by_date")
 
 
@@ -474,15 +474,15 @@ def test_futures_every_action(runtime, action, kwargs):
 
 
 def test_futures_invalid_params(runtime):
-    with pytest.raises(ValueError, match="action 只支持"):
+    with pytest.raises(ValueError, match="action must be one of"):
         tools.futures(runtime, "nope")
-    with pytest.raises(ValueError, match="需要 symbol"):
+    with pytest.raises(ValueError, match="requires symbol"):
         tools.futures(runtime, "get")
-    with pytest.raises(ValueError, match="同时提供"):
+    with pytest.raises(ValueError, match="provided together"):
         tools.futures(runtime, "mapping", symbol="RB", begin="2026-01-01")
-    with pytest.raises(ValueError, match="bars 需要"):
+    with pytest.raises(ValueError, match="bars requires"):
         tools.futures(runtime, "bars", code="AL.SHF")
-    with pytest.raises(ValueError, match="bars 需要"):
+    with pytest.raises(ValueError, match="bars requires"):
         tools.futures(runtime, "bars", code="AL.SHF", begin="2026-01-01")
 
 
@@ -496,9 +496,9 @@ def test_pdf_every_action(runtime, action, kwargs):
 
 
 def test_pdf_invalid_params(runtime):
-    with pytest.raises(ValueError, match="action 只支持"):
+    with pytest.raises(ValueError, match="action must be one of"):
         tools.pdf(runtime, "nope")
-    with pytest.raises(ValueError, match="read_markdown 需要"):
+    with pytest.raises(ValueError, match="read_markdown requires"):
         tools.pdf(runtime, "read_markdown")
-    with pytest.raises(ValueError, match="status 需要"):
+    with pytest.raises(ValueError, match="status requires"):
         tools.pdf(runtime, "status")

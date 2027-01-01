@@ -66,7 +66,7 @@ def test_setup_rejects_missing_secret(tmp_path: Path, capsys: pytest.CaptureFixt
         "--credentials-path", str(tmp_path / "credentials.env"),
     ])
     assert rc == 2
-    assert "client_secret 必填" in capsys.readouterr().err
+    assert "client_secret is required" in capsys.readouterr().err
 
 
 def test_check_registers_all_tools(capsys: pytest.CaptureFixture[str]) -> None:
@@ -91,7 +91,7 @@ def test_setup_rejects_empty_secret(tmp_path: Path, capsys: pytest.CaptureFixtur
         "--credentials-path", str(tmp_path / "credentials.env"),
     ])
     assert rc == 2
-    assert "client_secret 必填" in capsys.readouterr().err
+    assert "client_secret is required" in capsys.readouterr().err
 
 
 def test_setup_accepts_secret_from_stdin(
@@ -215,7 +215,7 @@ def test_doctor_rejects_unknown_market_from_credentials(
     monkeypatch.setattr(core, "credential_values", lambda: {"WMSHARE_MARKET": "xx"})
     rc = main(["doctor"])
     assert rc == 2
-    assert "只支持" in capsys.readouterr().err
+    assert "must be one of" in capsys.readouterr().err
 
 
 def test_serve_builds_server_and_runs_stdio(monkeypatch: pytest.MonkeyPatch) -> None:

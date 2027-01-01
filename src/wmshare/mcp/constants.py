@@ -103,9 +103,9 @@ MARKET_ACTIONS = {
     "option": ("contracts", "bars", "chain"),
 }
 
-#: wmshare_market 的 action 参数 description 文案（由 MARKET_ACTIONS 生成，唯一源不变）。
-#: LLM 直接读参数 description 选组合；tools.market 的运行时校验是兜底，两者同源。
-MARKET_ACTIONS_TEXT = "；".join(
+#: Description text for the action parameter of wmshare_market (generated from MARKET_ACTIONS; single source).
+#: The LLM reads the parameter description to choose combinations; tools.market runtime validation is the fallback.
+MARKET_ACTIONS_TEXT = "; ".join(
     f"{domain}→{'|'.join(actions)}" for domain, actions in MARKET_ACTIONS.items()
 )
 INTL_ACTIONS = (

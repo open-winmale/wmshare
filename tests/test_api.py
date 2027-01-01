@@ -468,7 +468,7 @@ def test_unknown_param_still_guards(cli):
         cli.kline.bars("600519", bogus=1)
     # 通用 call() 层同守
     from wmshare.client import WmshareError
-    with pytest.raises(WmshareError, match="未知参数"):
+    with pytest.raises(WmshareError, match="unknown parameters"):
         cli.call("kline.query_bars", sym="600519", bogus=1)
 
 
@@ -952,7 +952,7 @@ def test_index_miss_error_does_not_leak_internals():
     assert getattr(ei.value, "code", None) == "index_not_found"
     for leak in ("lru-index", "MIDX=", "MetaCache", "not in this process runtime map"):
         assert leak not in msg, f"对外文案泄漏 {leak!r}: {msg}"
-    assert "idx" in msg and "最新索引" in msg
+    assert "idx" in msg and "latest index" in msg
 
 
 def test_empty_string_idx_means_default(cli):
@@ -992,7 +992,7 @@ def test_index_not_found_message_targets_snapshot_not_typo():
         c._raise_http_error(_Resp(), stage="eval")  # type: ignore[arg-type]
     msg = str(ei.value)
     assert getattr(ei.value, "code", None) == "index_not_found"
-    assert "快照" in msg and "INDEX_KEYS()" in msg
+    assert "snapshot" in msg and "INDEX_KEYS()" in msg
     assert "勿用 aStock" not in msg  # 那是短名路径的措辞，不能串台
 
 
@@ -1079,7 +1079,7 @@ def test_call_fields_unknown_field_raises(cli):
     with pytest.raises(UsageError) as ei:
         cli.call("kline.query_bars", sym="600519", _fields=["nope"])
     assert ei.value.code == "params"
-    assert "可用字段" in str(ei.value)
+    assert "available fields" in str(ei.value)
 
 
 def test_call_fields_rejects_scalar_result(cli):
@@ -1243,7 +1243,7 @@ def test_market_mismatch_error_translated():
 
     c = Client(base_url="https://t", client_id="i", client_secret="s",
                catalog=load(), session=FakeSession())
-    with pytest.raises(ApiError, match="标的市场不匹配"):
+    with pytest.raises(ApiError, match="Symbol market mismatch"):
         c._raise_http_error(FakeResp(), stage="eval")
 
 

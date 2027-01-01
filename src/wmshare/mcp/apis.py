@@ -271,7 +271,7 @@ def _recommended_tool(domain: str, method: str) -> str:
 
 #: friendly API 反射 description 固定后缀：docstring 首行常写「→ DataFrame」，
 #: MCP 边界已转行数组+信封，后缀让形态预期不分叉（结构详见 wmshare://envelope）。
-_MCP_SHAPE_SUFFIX = "；MCP 返回行数组+信封（结构见 wmshare://envelope）"
+_MCP_SHAPE_SUFFIX = "; MCP returns row arrays + envelope (structure: wmshare://envelope)"
 
 
 def _sample_value(param: inspect.Parameter) -> str | None:
@@ -425,17 +425,16 @@ def find_route(target: str) -> ApiRoute:
     clean = str(target).strip()
     if clean in DENIED_CLIENT_METHODS:
         raise ValueError(
-            "低层 Client 方法不经 MCP 网关暴露（eval/call/_request 等会把输入"
-            "直接送进服务端脚本）；请用 wmshare_call(mode='catalog'/'api') "
-            "或 wmshare_batch")
+            "Low-level Client methods are not exposed through the MCP gateway (eval/call/_request pass input "
+            "directly into server scripts); use wmshare_call(mode='catalog'/'api') or wmshare_batch")
     parts = clean.split(".")
     if len(parts) != 2 or any(not part for part in parts):
-        raise ValueError("target 需为 friendly API 的 domain.method 格式")
+        raise ValueError("target must use the friendly API domain.method format")
     for route in api_routes():
         if route.target == clean:
             return route
-    known = "、".join(sorted(FRIENDLY_NAMESPACES))
-    raise ValueError(f"未知 friendly API {clean!r}；domain 可选 {known}；先用 wmshare_search(kind='api')")
+    known = ", ".join(sorted(FRIENDLY_NAMESPACES))
+    raise ValueError(f"Unknown friendly API {clean!r}; available domains: {known}; search first with wmshare_search(kind='api')")
 
 
 def search_routes(query: str, limit: int) -> list[dict[str, Any]]:
@@ -518,8 +517,8 @@ def route_contract(target: str) -> dict[str, Any]:
     data = route.as_dict()
     data.update({
         "kind": "api",
-        "units": "返回单位由 SDK 规范化；比率/分位默认小数，金额/价格=元，量=股",
-        "batch": "friendly API 本身不走 wmshare_batch；多标的优先查同名目录函数并用 batch",
+        "units": "Return units are normalized by the SDK; ratios/percentiles default to decimals, amounts/prices=yuan, volume=shares",
+        "batch": "Friendly APIs do not go through wmshare_batch; for multiple symbols look up the same-name catalog function and use batch",
         "allowed_arguments": list(route.parameters),
     })
     return data
@@ -565,18 +564,17 @@ def invoke_api(
     route = find_route(target)
     if (route.domain, route.method) in MCP_DENIED_ROUTES:
         raise GatewayPolicyError(
-            f"{route.target} 会向任意路径写文件，MCP 网关不开放该路由；"
-            "请改用本地 Python SDK 直接调用（wmshare.Client / examples/14），"
-            "由你自己的环境控制输出目录")
+            f"{route.target} writes to arbitrary paths and is not exposed by the MCP gateway; "
+            "call the local Python SDK directly (wmshare.Client / examples/14) and control output directories in your own environment")
     if route.domain == "intl" and market not in {"hk", "us"}:
         raise ValueError(
-            "intl API 需要港/美市场客户端：market 只支持 hk/us；"
-            "不要用 cn client 调港美股专项数据"
+            "intl APIs require a HK/US market client: market must be hk/us; "
+            "do not use a cn client for HK/US-specific data"
         )
     args = dict(arguments or {})
     forbidden = sorted(set(args) & {"_df", "_raw", "_units"})
     if forbidden:
-        raise ValueError(f"禁止通过 arguments 传入 SDK 私有选项 {forbidden}；请使用 tool 的 raw/units")
+        raise ValueError(f"Passing SDK private options {forbidden} via arguments is forbidden; use the tool's raw/units options")
     fn = getattr(client, route.domain)
     fn = getattr(fn, route.method)
     # Validate against introspected class metadata, not arbitrary doubles/spies.
@@ -584,16 +582,16 @@ def invoke_api(
     unknown = sorted(set(args) - allowed)
     if unknown:
         raise ValueError(
-            f"未知参数 {unknown}；{route.target} 允许 {sorted(allowed)}"
+            f"Unknown parameters {unknown}; {route.target} allows {sorted(allowed)}"
         )
     call_args = dict(args)
     if raw:
         if not route.supports_raw:
-            raise ValueError(f"{route.target} 不支持 raw=True")
+            raise ValueError(f"{route.target} does not support raw=True")
         call_args["_raw"] = True
     if units != "base":
         if not route.supports_units:
-            raise ValueError(f"{route.target} 不支持 units={units!r}")
+            raise ValueError(f"{route.target} does not support units={units!r}")
         call_args["_units"] = units
     return fn(**call_args)
 
