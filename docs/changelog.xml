@@ -5,13 +5,13 @@
     <link>https://github.com/open-winmale/wmshare</link>
     <description>wmshare 版本变更与接口弃用公告（由 CHANGELOG.md 生成）</description>
     <language>zh-CN</language>
-    <lastBuildDate>Thu, 01 Jan 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://github.com/open-winmale/wmshare/raw/main/docs/changelog.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>wmshare 4.66.0 (2026-01-01)</title>
-      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.66.0</link>
-      <guid isPermaLink="false">wmshare:4.66.0</guid>
-      <pubDate>Thu, 01 Jan 2026 00:00:00 +0800</pubDate>
+      <title>wmshare 4.66.1 (2027-01-01)</title>
+      <link>https://github.com/open-winmale/wmshare/releases/tag/v4.66.1</link>
+      <guid isPermaLink="false">wmshare:4.66.1</guid>
+      <pubDate>Fri, 01 Jan 2027 00:00:00 +0800</pubDate>
       <description>Added
 - **API Key v2 单 Key 认证**：`Client(api_key=...)` 与环境变量 `WMSHARE_API_KEY`（凭证文件同键）；OAuth 换票走 `POST /v1/oauth/token` 的 `grant_type=api_key`（双 Key 仍走 `client_credentials`）；HTTP 直调可用 `X-API-Key` 专用头。`Client.from_env()` 优先级：显式参数 &gt; `WMSHARE_API_KEY`（环境变量 &gt; 凭证文件）&gt; `WMSHARE_CLIENT_ID` + `WMSHARE_CLIENT_SECRET`（环境变量 &gt; 凭证文件）&gt; 免注册回落；新增 `Client.auth_source` （`api_key` / `client_pair` / `access_token` / `public_pool`）。单 Key 与双 Key 混用、`_public_pool` 与凭证 混用均在构造期报 `UsageError(code=&quot;config&quot;)`。
 - **`wmshare-mcp` 单 Key 支持**：`wmshare-mcp setup --api-key-stdin`（或 `--api-key`），与 `--client-id/--client-secret/--client-secret-stdin` 互斥；写单 Key 时清理旧双 Key 行，反之亦然，其他设置与 注释保留，凭证文件仍为 0600 原子替换。`credential_status()` / `wmshare-mcp doctor` 新增 `has_api_key`、 `credential_mode`（`api_key` / `client_pair`）与 `api_key_hint`（仅 `••••` + 末四位，不打印明文）。
